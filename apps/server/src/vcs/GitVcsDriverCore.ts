@@ -6844,9 +6844,14 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     yield* refuseOptionLikeRefName(operation, input.cwd, input.refName);
     yield* refuseOptionLikeRefName(operation, input.cwd, input.newRefName);
     // Git reports the prefix from its physical cwd, so aliases and 8.3 names need no comparison.
-    const cwdPrefix = yield* executeGit(`${operation}.checkRoot`, input.cwd, ["rev-parse", "--show-prefix"], {
-      timeoutMs: 5_000,
-    });
+    const cwdPrefix = yield* executeGit(
+      `${operation}.checkRoot`,
+      input.cwd,
+      ["rev-parse", "--show-prefix"],
+      {
+        timeoutMs: 5_000,
+      },
+    );
     // A tracked subfolder is a monorepo package; an untracked one only sits inside the repository.
     if (
       cwdPrefix.stdout.trim() !== "" &&
