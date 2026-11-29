@@ -45,7 +45,10 @@ import {
   subscriptionRetryDelay,
 } from "../rpc/client.ts";
 import { parseThreadKey, threadKey } from "./entities.ts";
-import { applyOrchestrationV2ProjectionEvent } from "./orchestrationV2Projection.ts";
+import {
+  applyOrchestrationV2ProjectionEvent,
+  restoreCachedProjectionVisibility,
+} from "./orchestrationV2Projection.ts";
 import { THREAD_SNAPSHOT_IDLE_TTL_MS } from "./threadRetention.ts";
 import { followStreamInEnvironment } from "./runtime.ts";
 import * as ThreadHistoryController from "./threadHistoryController.ts";
@@ -222,6 +225,7 @@ function matchesThreadSnapshot(
 function cachedThreadState(value: EnvironmentThreadState): EnvironmentThreadState {
   return {
     ...value,
+    data: Option.map(value.data, restoreCachedProjectionVisibility),
     status:
       value.status === "deleted" || (value.status === "live" && Option.isSome(value.data))
         ? value.status
@@ -292,7 +296,9 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
     loaded,
     (snapshot) => !hasMissingPendingQuestionCard(snapshot.projection),
   );
-  const cachedThread = Option.map(cached, (snapshot) => snapshot.projection);
+  const cachedThread = Option.map(cached, (snapshot) =>
+    restoreCachedProjectionVisibility(snapshot.projection),
+  );
   // Seed the resume cursor from the cached snapshot so a warm cache can catch up
   // via `afterSequence` instead of re-downloading the full thread body.
   const initialSequence =
@@ -1089,6 +1095,9 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
   });
 
   yield* markSynchronizing;
+  // An import can bring a deleted thread back under its id, so a deletion kept from an
+  // earlier mount asks the server once, over HTTP, before it parks.
+  let recheckDeletion = initialState.status === "deleted";
   let defectRetries = 0;
   const backOffAfterDefect = Effect.suspend(() => {
     const retryDelay = subscriptionRetryDelay(THREAD_SUBSCRIPTION_RETRY_DELAY, defectRetries);
@@ -1106,7 +1115,7 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
         yield* startAttempt;
         let current = yield* SubscriptionRef.get(state);
         // Only a deletion event is definitive; a reserved id can be missing before creation.
-        if (current.status === "deleted") {
+        if (current.status === "deleted" && !recheckDeletion) {
           return yield* Effect.never;
         }
 
@@ -1118,6 +1127,7 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
         // A server that pages snapshots sends the same bounded window over the
         // socket, so a cold open can skip the HTTP round trip.
         const socketOnly =
+          !recheckDeletion &&
           Option.isNone(current.data) &&
           canLoadHistory &&
           Option.exists(config, (value) => value.threadSnapshotPagination === true) &&
@@ -1143,6 +1153,7 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
             yield* snapshotLoader.load(prepared, threadId);
           switch (httpResult._tag) {
             case "present": {
+              recheckDeletion = false;
               if (canLoadHistory && httpResult.history !== undefined) {
                 yield* Ref.set(acceptsBoundedSocketSnapshots, true);
               }
@@ -1172,6 +1183,10 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
               break;
             }
             case "missing": {
+              if (recheckDeletion) {
+                recheckDeletion = false;
+                return yield* Effect.never;
+              }
               yield* SubscriptionRef.update(state, (value) => ({
                 ...value,
                 status: "missing" as const,
@@ -1182,6 +1197,10 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
               break;
             }
             case "unavailable": {
+              if (recheckDeletion) {
+                recheckDeletion = false;
+                return yield* Effect.never;
+              }
               break loadSnapshot;
             }
           }

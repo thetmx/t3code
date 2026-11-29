@@ -233,7 +233,7 @@ const parsePosixEnvironment = (output: string): EnvironmentPatch => {
   const start = output.indexOf(POSIX_ENV_START_MARKER);
   if (start === -1) return {};
   const valuesStart = start + POSIX_ENV_START_MARKER.length;
-  const end = output.indexOf(POSIX_ENV_END_MARKER, valuesStart);
+  const end = output.lastIndexOf(POSIX_ENV_END_MARKER);
   if (end === -1) return {};
 
   const environment: EnvironmentPatch = {};
@@ -271,13 +271,12 @@ const extractEnvironment = (output: string, names: ReadonlyArray<string>): Envir
     if (start === -1) continue;
 
     const valueStart = start + startMarker(name).length;
-    const end = output.indexOf(endMarker(name), valueStart);
-    if (end === -1) continue;
+    const endLine = new RegExp(`\\r?\\n${endMarker(name)}(?=\\r?\\n|$)`, "g");
+    endLine.lastIndex = valueStart;
+    const endMatch = endLine.exec(output);
+    if (endMatch === null) continue;
 
-    const value = output
-      .slice(valueStart, end)
-      .replace(/^\r?\n/, "")
-      .replace(/\r?\n$/, "");
+    const value = output.slice(valueStart, endMatch.index).replace(/^\r?\n/, "");
     if (value.length > 0) {
       environment[name] = value;
     }
