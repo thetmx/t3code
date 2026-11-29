@@ -40,6 +40,7 @@ import * as ProviderSessionManager from "./orchestration-v2/ProviderSessionManag
 import * as SqlitePersistence from "./persistence/Sqlite.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
+import * as PendingSettleScripts from "./orchestration-v2/PendingSettleScripts.ts";
 import * as TerminalManager from "./terminal/Manager.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 import * as VcsDriverRegistry from "./vcs/VcsDriverRegistry.ts";
@@ -324,6 +325,7 @@ const sweepWorktree = (options: {
             worktreeReuse: { enabled: options.reuse ?? false },
           }),
           GitVcsDriver.layer.pipe(Layer.provide(VcsProcess.layer)),
+          PendingSettleScripts.layer,
         ).pipe(
           Layer.provideMerge(SqlitePersistence.layerMemory),
           Layer.provideMerge(ServerConfig.layerTest(baseDir, baseDir)),
