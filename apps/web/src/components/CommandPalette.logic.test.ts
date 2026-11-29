@@ -116,7 +116,7 @@ describe("reduceCommandPaletteUiState", () => {
       open: true,
       mode: "command",
       openIntent: { kind: "workspace", options: [] },
-      session: 1,
+      session: 2,
     });
     expect(
       reduceCommandPaletteUiState(filesOpen, { _tag: "OpenEnvironment", options: [] }),
@@ -124,7 +124,7 @@ describe("reduceCommandPaletteUiState", () => {
       open: true,
       mode: "command",
       openIntent: { kind: "environment", options: [] },
-      session: 1,
+      session: 2,
     });
   });
 
