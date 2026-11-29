@@ -687,10 +687,10 @@ describe("DesktopShellEnvironment", () => {
       yield* runShellEnvironment({
         env,
         platform: "darwin",
-        handler: () => envOutput({ PATH: "/opt/__T3CODE_ENV_PATH_END__/bin:/usr/bin" }),
+        handler: () => envOutput({ PATH: "/opt/__T3CODE_ENV_END__/bin:/usr/bin" }),
       });
 
-      assert.equal(env.PATH, "/opt/__T3CODE_ENV_PATH_END__/bin:/usr/bin");
+      assert.equal(env.PATH, "/opt/__T3CODE_ENV_END__/bin:/usr/bin");
     }),
   );
 
