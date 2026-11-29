@@ -76,11 +76,12 @@ test(
     expect(matchingActions(config.settings).map((script) => script.id)).toEqual([actionId]);
     expect(
       config.keybindings.some(
-        ({ command, shortcut }) =>
-          command === `script.${actionId}.run` &&
-          shortcut.key === "7" &&
-          shortcut.shiftKey &&
-          shortcut.modKey,
+        (binding) =>
+          binding.command === `script.${actionId}.run` &&
+          "shortcut" in binding &&
+          binding.shortcut.key === "7" &&
+          binding.shortcut.shiftKey &&
+          binding.shortcut.modKey,
       ),
     ).toBe(true);
   },

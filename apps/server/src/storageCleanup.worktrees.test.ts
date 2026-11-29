@@ -264,10 +264,7 @@ const sweepWorktree = (options: {
         }),
         manager,
         Layer.mock(TerminalManager.TerminalManager)({
-          subscribeMetadata: (listener) =>
-            listener({ type: "snapshot", terminals: busy ? [terminal] : [] }).pipe(
-              Effect.as(() => {}),
-            ),
+          listMetadata: Effect.succeed(busy ? [terminal] : []),
           close: (input) => Effect.sync(() => closedTerminals.push(`${input.terminalId}`)),
         }),
         Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({
