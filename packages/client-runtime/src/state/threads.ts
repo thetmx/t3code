@@ -1095,9 +1095,6 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
   });
 
   yield* markSynchronizing;
-  // An import can bring a deleted thread back under its id, so a deletion kept from an
-  // earlier mount asks the server once, over HTTP, before it parks.
-  let recheckDeletion = initialState.status === "deleted";
   let defectRetries = 0;
   const backOffAfterDefect = Effect.suspend(() => {
     const retryDelay = subscriptionRetryDelay(THREAD_SUBSCRIPTION_RETRY_DELAY, defectRetries);
@@ -1114,10 +1111,9 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
       Effect.fn("EnvironmentThreadState.makeSubscribeInput")(function* (session) {
         yield* startAttempt;
         let current = yield* SubscriptionRef.get(state);
-        // Only a deletion event is definitive; a reserved id can be missing before creation.
-        if (current.status === "deleted" && !recheckDeletion) {
-          return yield* Effect.never;
-        }
+        // Imports can restore a deleted thread under its id, so an event-confirmed deletion
+        // asks HTTP once per attempt before it parks. A 404 alone leaves the status "missing".
+        const recheckDeletion = current.status === "deleted";
 
         const config = yield* Effect.option(session.initialConfig);
         yield* Ref.set(awaitingCompletion, true);
@@ -1153,7 +1149,6 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
             yield* snapshotLoader.load(prepared, threadId);
           switch (httpResult._tag) {
             case "present": {
-              recheckDeletion = false;
               if (canLoadHistory && httpResult.history !== undefined) {
                 yield* Ref.set(acceptsBoundedSocketSnapshots, true);
               }
@@ -1183,10 +1178,7 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
               break;
             }
             case "missing": {
-              if (recheckDeletion) {
-                recheckDeletion = false;
-                return yield* Effect.never;
-              }
+              if (recheckDeletion) return yield* Effect.never;
               yield* SubscriptionRef.update(state, (value) => ({
                 ...value,
                 status: "missing" as const,
@@ -1197,10 +1189,7 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
               break;
             }
             case "unavailable": {
-              if (recheckDeletion) {
-                recheckDeletion = false;
-                return yield* Effect.never;
-              }
+              if (recheckDeletion) return yield* Effect.never;
               break loadSnapshot;
             }
           }

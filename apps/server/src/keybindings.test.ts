@@ -85,6 +85,15 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
         altKey: false,
         modKey: true,
       });
+      assert.deepEqual(SharedKeybindings.parseKeybindingShortcut(" mod + shift + k "), {
+        key: "k",
+        metaKey: false,
+        ctrlKey: false,
+        shiftKey: true,
+        altKey: false,
+        modKey: true,
+      });
+      assert.strictEqual(SharedKeybindings.parseKeybindingShortcut("mod+space")?.key, " ");
     }),
   );
 
@@ -325,6 +334,7 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
           { key: "mod+x", command: "invalid.command" },
           { key: "mod+", command: "sidebar.toggle" },
           { key: "mod+a+++", command: "sidebar.toggle" },
+          { key: "mod+shift k", command: "commandPalette.toggle" },
         ]),
       );
 
@@ -358,7 +368,18 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
           index: 4,
           message: configState.issues[3]?.message ?? "",
         },
+        {
+          kind: "keybindings.invalid-entry",
+          index: 5,
+          message: configState.issues[4]?.message ?? "",
+        },
       ]);
+      assert.deepEqual(
+        configState.keybindings
+          .filter((entry) => entry.command === "commandPalette.toggle")
+          .map((entry) => ("shortcut" in entry ? entry.shortcut.key : null)),
+        ["k"],
+      );
     }).pipe(Effect.provide(layerKeybindings())),
   );
 

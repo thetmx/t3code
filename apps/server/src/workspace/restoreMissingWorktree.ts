@@ -225,7 +225,8 @@ const makeRestoreMissingWorktree = Effect.gen(function* () {
         })
         .pipe(
           Effect.mapError((cause) =>
-            cause._tag === "WorktreeRecreateNoBaseError"
+            cause._tag === "WorktreeRecreateNoBaseError" ||
+            cause._tag === "TaskFolderCheckoutBlockedError"
               ? cause
               : new WorktreeRecreateError({ worktreePath, branch, cause }),
           ),
@@ -266,7 +267,12 @@ export class ThreadWorktreeRestore extends Context.Service<
   {
     readonly restore: (
       thread: WorktreeThread,
-    ) => Effect.Effect<void, WorktreeRecreateError | WorktreeRecreateNoBaseError>;
+    ) => Effect.Effect<
+      void,
+      | WorktreeRecreateError
+      | WorktreeRecreateNoBaseError
+      | TaskFolders.TaskFolderCheckoutBlockedError
+    >;
     /**
      * For turn start, already holding the worktree's lease. Returns the project when this call or
      * an earlier send recreated the worktree and its setup has not run yet.
@@ -275,7 +281,9 @@ export class ThreadWorktreeRestore extends Context.Service<
       thread: WorktreeThread,
     ) => Effect.Effect<
       RestoredProject | undefined,
-      WorktreeRecreateError | WorktreeRecreateNoBaseError
+      | WorktreeRecreateError
+      | WorktreeRecreateNoBaseError
+      | TaskFolders.TaskFolderCheckoutBlockedError
     >;
   }
 >()("t3/workspace/restoreMissingWorktree/ThreadWorktreeRestore") {}
