@@ -3593,6 +3593,125 @@ describe("CursorAdapterV2", () => {
     assert.isFalse(CursorAgentSdk.isCursorCancellationError(null));
   });
 
+  it.effect("sends invoked skills' instructions to Cursor Cloud, which cannot read them", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const workspace = yield* fileSystem.makeTempDirectoryScoped({ prefix: "cursor-v2-cloud-" });
+      const skill = path.join(workspace, ".agents", "skills", "review");
+      yield* fileSystem.makeDirectory(skill, { recursive: true });
+      yield* fileSystem.writeFileString(
+        path.join(skill, "SKILL.md"),
+        "---\nname: review\ndescription: Review the code.\n---\nCheck every changed line.",
+      );
+      const sent: string[] = [];
+      const instanceId = ProviderInstanceId.make("cursor");
+      const threadId = ThreadId.make("cursor-cloud-skill-thread");
+      const modelSelection = { instanceId, model: "composer-2.5" };
+      const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        cwd: workspace,
+      });
+      const adapter = yield* makeCursorAdapterV2({
+        instanceId,
+        environment: { HOME: workspace },
+        runtime: "cloud",
+      }).pipe(
+        Effect.provideService(CursorAgentSdk.CursorAgentSdkRunner, {
+          assertComplete: Effect.void,
+          open: () =>
+            Effect.succeed({
+              agentId: "native-cursor-cloud",
+              listMessages: Effect.succeed([]),
+              close: Effect.void,
+              send: (input) =>
+                Effect.sync(() => {
+                  sent.push(typeof input.message === "string" ? input.message : input.message.text);
+                  return {
+                    agentId: "native-cursor-cloud",
+                    runId: "native-cursor-cloud-run",
+                    wait: Effect.succeed({
+                      id: "native-cursor-cloud-run",
+                      requestId: "native-request",
+                      status: "finished" as const,
+                      model: { id: "composer-2.5" },
+                      durationMs: 1,
+                    }),
+                    cancel: Effect.void,
+                  };
+                }),
+            }),
+        }),
+        Effect.provide(TestProviderHost.layer({ cwd: workspace })),
+      );
+      const runtime = yield* adapter.openSession({
+        threadId,
+        providerSessionId: ProviderSessionId.make("cursor-cloud-skill-session"),
+        modelSelection,
+        runtimePolicy,
+      });
+      const providerThread = yield* runtime.ensureThread({
+        threadId,
+        modelSelection,
+        runtimePolicy,
+      });
+      const now = yield* DateTime.now;
+      yield* runtime.startTurn({
+        threadId,
+        providerThread,
+        modelSelection,
+        runtimePolicy,
+        runId: RunId.make("cursor-cloud-skill-run"),
+        runOrdinal: 1,
+        providerTurnOrdinal: 1,
+        attemptId: RunAttemptId.make("cursor-cloud-skill-attempt"),
+        rootNodeId: NodeId.make("cursor-cloud-skill-root"),
+        appThread: {
+          id: threadId,
+          projectId: ProjectId.make("cursor-cloud-skill-project"),
+          createdBy: "user",
+          creationSource: "web",
+          title: "Cursor Cloud skill",
+          providerInstanceId: instanceId,
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: null,
+          worktreePath: null,
+          activeProviderThreadId: providerThread.id,
+          lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
+          forkedFrom: null,
+          createdAt: now,
+          updatedAt: now,
+          archivedAt: null,
+          settledOverride: null,
+          settledAt: null,
+          lastVisitedAt: null,
+          deletedAt: null,
+        },
+        message: {
+          messageId: MessageId.make("cursor-cloud-skill-message"),
+          createdBy: "user",
+          creationSource: "web",
+          text: "$review the diff.",
+          attachments: [],
+        },
+      });
+      yield* runtime.events.pipe(
+        Stream.takeUntil((event) => event.type === "turn.terminal"),
+        Stream.runDrain,
+      );
+      assert.include(sent[0], "/review the diff.");
+      assert.include(sent[0], '<skill name="review">\nCheck every changed line.\n</skill>');
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(
+        Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
+      ),
+    ),
+  );
+
   it.effect(
     "rewrites skills on live steers and returns a decline without waiting for completion",
     () =>
