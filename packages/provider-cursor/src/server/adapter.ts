@@ -1093,6 +1093,7 @@ export interface CursorAdapterV2Options {
   readonly environment: NodeJS.ProcessEnv;
   readonly getModels?: () => ReadonlyArray<ServerProviderModel>;
   readonly getSdkModels?: () => ReadonlyArray<SDKModel>;
+  readonly runtime?: "local" | "cloud" | undefined;
 }
 
 export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
@@ -2955,7 +2956,9 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
             const text = rewriteCursorSkillMentions(rawText, new Set(skillsByName.keys()));
             const invoked = yield* Effect.forEach(cursorSlashSkillNames(text), (name) => {
               const skill = skillsByName.get(name);
-              return skill?.userInvocationOnly === true
+              // Cursor Cloud's VM cannot read this machine's skill files, so its prompt carries them.
+              return skill !== undefined &&
+                (adapterOptions.runtime === "cloud" || skill.userInvocationOnly === true)
                 ? fileSystem.readFileString(skill.path).pipe(
                     Effect.map((contents) => [{ name, contents }]),
                     Effect.orElseSucceed(() => []),

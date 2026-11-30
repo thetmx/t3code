@@ -179,6 +179,7 @@ export const CursorDriver: ProviderDriver<
       environment: processEnv,
       getModels: () => catalogModels,
       getSdkModels: () => catalogSdkModels,
+      runtime: config.runtime,
     }).pipe(
       CursorCloud.forRuntime(config.runtime),
       Effect.provideService(CursorAgentSdk.CursorAgentSdkRunner, {
