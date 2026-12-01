@@ -45,6 +45,7 @@ import { settleAndAdvance } from "../settleAndAdvance";
 import {
   readEnvironmentServerConfigLoaded,
   readThreadShell,
+  readThreadShells,
   useDelegatedUnderParent,
   useProjects,
   useQuietThreadShells,
@@ -547,6 +548,7 @@ describe("sidebar settle and advance", () => {
 
     vi.mocked(useProjects).mockReturnValue([local, linked]);
     vi.mocked(useQuietThreadShells).mockReturnValue([first, parent, next, child]);
+    vi.mocked(readThreadShells).mockReturnValue([first, parent, next, child]);
     vi.mocked(useDelegatedUnderParent).mockReturnValue(new Set([threadKey(childRef)]));
     vi.mocked(useThreadRouteTarget).mockReset();
     vi.mocked(readEnvironmentServerConfigLoaded).mockReturnValue(true);
@@ -565,6 +567,7 @@ describe("sidebar settle and advance", () => {
       vi.mocked(useDelegatedUnderParent).mockReset();
       vi.mocked(readEnvironmentServerConfigLoaded).mockReset();
       vi.mocked(readThreadShell).mockReset();
+      vi.mocked(readThreadShells).mockReset();
       vi.mocked(useOrchestrationCommand).mockReset();
     });
 
