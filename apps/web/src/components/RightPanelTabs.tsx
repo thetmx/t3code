@@ -462,6 +462,7 @@ export function RightPanelEmptyState(props: {
     availableActions.length === 0 ? -1 : Math.min(highlight, availableActions.length - 1);
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (!shortcutsEnabled) return;
     const action = surfaceShortcutActionForKey(availableActions, event);
     if (!action) return;
     if (document.querySelector(LAUNCHER_SHORTCUT_BLOCKING_LAYERS)) return;
@@ -1745,7 +1746,7 @@ export function SurfaceTabStrip({ ref, ...props }: SurfaceTabStripProps) {
                 </>
               }
             />
-          ) : canAddSurface ? (
+          ) : props.open !== false && canAddSurface ? (
             <Menu open={addSurfaceMenuOpen} onOpenChange={setAddSurfaceMenuOpen}>
               <MenuTrigger
                 render={
