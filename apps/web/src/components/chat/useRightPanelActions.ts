@@ -18,9 +18,12 @@ import {
 import { requestWorkspaceContentFocus, requestWorkspaceFocus } from "../../lib/workspaceFocus";
 import { focusActivePanelTerminal } from "../../lib/terminalFocus";
 import { subscribePreviewAction } from "../preview/previewActionBus";
-import { floatPanelSurfaceOnClose } from "../preview/agentOpenedPreviews";
+import {
+  dockFloatingPreviewInPanel,
+  floatPanelSurfaceOnClose,
+  panelSurfaceMiniPlayerSource,
+} from "../preview/agentOpenedPreviews";
 import { getClientSettings } from "../../hooks/useSettings";
-import { browserMiniPlayerSource } from "../../previewMiniPlayerStore";
 import type { useDeviceState } from "../../state/device";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import type { useSurfaceGroupActions } from "../useSurfaceGroupActions";
@@ -88,12 +91,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
   const onToggleDiffStable = useStableCallback(onToggleDiff);
   const closePreviewPanel = () => {
     if (activeThreadRef) {
-      const source =
-        activeRightPanelSurface?.kind === "preview" && activeRightPanelSurface.resourceId
-          ? browserMiniPlayerSource(activeRightPanelSurface.resourceId)
-          : activeRightPanelSurface?.kind === "device" && activeRightPanelSurface.target
-            ? ({ kind: "device", ...activeRightPanelSurface.target } as const)
-            : null;
+      const source = panelSurfaceMiniPlayerSource(activeRightPanelSurface);
       if (source) {
         floatPanelSurfaceOnClose(activeThreadRef, source, {
           autoShowFloatingPreview: getClientSettings().browserAutoShowFloatingPreview,
@@ -116,6 +114,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     const activeTabId = activePreviewState.activeTabId;
     if (activeTabId) {
       useRightPanelStore.getState().openBrowser(activeThreadRef, activeTabId);
+      dockFloatingPreviewInPanel(activeThreadRef);
     } else {
       sideActions.addBrowser();
     }
@@ -123,6 +122,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
   const togglePreviewPanelStable = useStableCallback(togglePreviewPanel);
   const activateRightPanelSurface = (surface: RightPanelSurface) => {
     sideActions.activate(surface);
+    if (activeThreadRef) dockFloatingPreviewInPanel(activeThreadRef);
   };
   const activateRightPanelSurfaceStable = useStableCallback(activateRightPanelSurface);
   const toggleRightPanel = () => {
@@ -132,6 +132,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
       return;
     }
     useRightPanelStore.getState().toggleVisibility(activeThreadRef);
+    dockFloatingPreviewInPanel(activeThreadRef);
     focusActivePanelTerminal(activeThreadRef);
   };
   const toggleRightPanelStable = useStableCallback(toggleRightPanel);

@@ -12,6 +12,7 @@ type WorkingThreadInput = Pick<
   | "interactionMode"
   | "latestRun"
   | "runtime"
+  | "remoteWorking"
 >;
 
 function needsUser(thread: WorkingThreadInput): boolean {
@@ -34,6 +35,13 @@ function needsUser(thread: WorkingThreadInput): boolean {
     it. Approvals, questions (its own or a subagent's), plan prompts, and
     failures stay in the inbox. */
 export function isThreadWorking(thread: WorkingThreadInput): boolean {
+  if (
+    thread.remoteWorking &&
+    !thread.hasPendingApprovals &&
+    !thread.hasPendingUserInput &&
+    thread.pendingSubagentRequest == null
+  )
+    return true;
   if (!threadRuntimeIsActive(thread.runtime) && thread.runtime?.status !== "idle") return false;
   return !needsUser(thread);
 }
