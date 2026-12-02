@@ -1,5 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
+import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -12,6 +13,7 @@ import {
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import { BUILT_IN_DRIVERS } from "../provider/builtInDrivers.ts";
+import * as ManagedLimits from "./managedLimits.ts";
 import * as ManagedPolicy from "./ManagedPolicy.ts";
 import { disallowedDriverReason, providerHostEnvironment } from "./managedProviders.ts";
 import * as ManagedSettings from "./managedSettings.ts";
@@ -31,6 +33,29 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
     Effect.gen(function* () {
       const policy = yield* loadFrom(undefined);
       assert.isUndefined(policy.summary);
+    }),
+  );
+
+  it.effect("keeps T3 Connect off unless the connect feature flag is on", () =>
+    Effect.gen(function* () {
+      const resolve = (env: NodeJS.ProcessEnv) =>
+        ManagedPolicy.ManagedPolicy.pipe(
+          Effect.provide(ManagedPolicy.layer),
+          Effect.provideService(HostProcess.Environment, env),
+          Effect.provide(
+            ConfigProvider.layer(
+              ConfigProvider.fromUnknown({
+                T3CODE_DEV_MANAGED_POLICY_PATH: "/missing/policy.json",
+              }),
+            ),
+          ),
+        );
+      const off = yield* resolve({});
+      assert.isFalse(ManagedLimits.allowsConnect(off));
+      assert.include(ManagedLimits.refuseConnect(off).message, "T3CODE_FEATURE_FLAGS=connect");
+      assert.isTrue(
+        ManagedLimits.allowsConnect(yield* resolve({ T3CODE_FEATURE_FLAGS: "connect" })),
+      );
     }),
   );
 

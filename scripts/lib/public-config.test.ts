@@ -26,12 +26,13 @@ describe("loadRepoEnv", () => {
       "T3CODE_CLERK_PUBLISHABLE_KEY=pk_local\nT3CODE_CLERK_JWT_TEMPLATE=template_local\nT3CODE_CLERK_CLI_OAUTH_CLIENT_ID=oauth_local\nT3CODE_RELAY_URL=https://local.example.test\n",
     );
 
-    expect(loadRepoEnv({ baseEnv: {}, repoRoot }).T3CODE_RELAY_URL).toBe(
-      "https://local.example.test",
-    );
+    expect(
+      loadRepoEnv({ baseEnv: { T3CODE_FEATURE_FLAGS: "connect" }, repoRoot }).T3CODE_RELAY_URL,
+    ).toBe("https://local.example.test");
     expect(
       loadRepoEnv({
         baseEnv: {
+          T3CODE_FEATURE_FLAGS: "connect",
           T3CODE_CLERK_PUBLISHABLE_KEY: "pk_ci",
           T3CODE_CLERK_JWT_TEMPLATE: "template_ci",
           T3CODE_CLERK_CLI_OAUTH_CLIENT_ID: "oauth_ci",
@@ -50,6 +51,22 @@ describe("loadRepoEnv", () => {
       T3CODE_RELAY_URL: "https://ci.example.test",
       VITE_T3CODE_RELAY_URL: "https://ci.example.test",
     });
+  });
+
+  it("leaves out T3 Connect config unless the connect feature flag is on", () => {
+    const repoRoot = makeTemporaryDirectory();
+    const env = loadRepoEnv({
+      baseEnv: {
+        T3CODE_CLERK_PUBLISHABLE_KEY: "pk_ci",
+        EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID: "google_ci",
+        T3CODE_RELAY_URL: "https://ci.example.test",
+        T3CODE_RELAY_CLIENT_OTLP_TRACES_DATASET: "relay",
+      },
+      repoRoot,
+    });
+
+    expect(Object.keys(env).filter((name) => /RELAY_URL|CLERK/.test(name))).toEqual([]);
+    expect(env.T3CODE_RELAY_CLIENT_OTLP_TRACES_DATASET).toBe("relay");
   });
 });
 

@@ -32,7 +32,7 @@ export function loadRepoEnv({
   const localEnv = readEnvFile(NodePath.join(repoRoot, ".env.local"));
   const config = resolvePublicConfig(baseEnv, localEnv, rootEnv);
 
-  return {
+  const env: Record<string, string | undefined> = {
     ...rootEnv,
     ...localEnv,
     ...baseEnv,
@@ -99,6 +99,24 @@ export function loadRepoEnv({
         }
       : {}),
   };
+  // Fork: T3 Connect is off unless T3CODE_FEATURE_FLAGS names `connect`, so builds ship no relay
+  // URL or Clerk keys and every client hides Connect.
+  if (!hasConnectFlag(env.T3CODE_FEATURE_FLAGS)) {
+    for (const name of Object.keys(env)) {
+      if (CONNECT_CONFIG_NAME.test(name)) delete env[name];
+    }
+  }
+  return env;
+}
+
+const CONNECT_CONFIG_NAME = /^(?:T3CODE_|VITE_T3CODE_|VITE_|EXPO_PUBLIC_)(?:RELAY_URL$|CLERK_)/;
+
+/** Mirrors `T3CODE_FEATURE_FLAGS` parsing in `@t3tools/shared/FeatureFlags`. */
+function hasConnectFlag(list: string | undefined) {
+  return (list ?? "").split(",").some((entry) => {
+    const [name, value = "true"] = entry.split("=").map((part) => part.trim());
+    return name === "connect" && ["true", "yes", "on", "1", "y"].includes(value.toLowerCase());
+  });
 }
 
 function resolvePublicConfig(...sources: readonly Environment[]): T3CodePublicConfig {
