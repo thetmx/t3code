@@ -68,6 +68,24 @@ describe("loadRepoEnv", () => {
     expect(Object.keys(env).filter((name) => /RELAY_URL|CLERK/.test(name))).toEqual([]);
     expect(env.T3CODE_RELAY_CLIENT_OTLP_TRACES_DATASET).toBe("relay");
   });
+
+  it.each([
+    ["connect", true],
+    ["connect,connect=false", false],
+    ["connect=false,connect", true],
+    ["connect,secret_providers=maybe", false],
+    ["connect,secret_providers=TRUE", false],
+    ["CONNECT", false],
+    ["connect=TRUE", false],
+    ["connect,typo=zzz", true],
+    ["connect,github_app_client_id=x", true],
+  ])("reads T3CODE_FEATURE_FLAGS=%s as the server does", (flags, enabled) => {
+    const env = loadRepoEnv({
+      baseEnv: { T3CODE_FEATURE_FLAGS: flags, T3CODE_RELAY_URL: "https://ci.example.test" },
+      repoRoot: makeTemporaryDirectory(),
+    });
+    expect(env.T3CODE_RELAY_URL !== undefined).toBe(enabled);
+  });
 });
 
 function makeTemporaryDirectory() {
