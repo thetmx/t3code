@@ -16,6 +16,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   ManagedPolicyFileError,
@@ -40,6 +41,8 @@ export class ManagedPolicy extends Context.Service<
     readonly providers: ManagedProviders.ManagedProviders;
     /** What clients are told; absent when no policy applies. */
     readonly summary: ManagedPolicySummary | undefined;
+    /** Fork: T3 Connect stays off unless `T3CODE_FEATURE_FLAGS` names `connect`. */
+    readonly connectEnabled: boolean;
   }
 >()("t3/policy/ManagedPolicy") {}
 
@@ -87,6 +90,7 @@ export const fromDocument = Effect.fn("ManagedPolicy.fromDocument")(function* (
       settings: ManagedSettings.unmanagedSettings,
       providers: ManagedProviders.unmanagedProviders,
       summary: undefined,
+      connectEnabled: true,
     });
   }
   const maxRuntimeMode = document.limits?.maxRuntimeMode;
@@ -113,6 +117,7 @@ export const fromDocument = Effect.fn("ManagedPolicy.fromDocument")(function* (
     document,
     settings: settings.settings,
     providers: providers?.providers ?? ManagedProviders.unmanagedProviders,
+    connectEnabled: true,
     summary: {
       organization: document.organization,
       ...(document.supportUrl === undefined ? {} : { supportUrl: document.supportUrl }),
@@ -198,6 +203,7 @@ const make = Effect.gen(function* () {
         ),
       ),
   });
+  const flags = yield* FeatureFlags.resolve((yield* HostProcess.Environment).T3CODE_FEATURE_FLAGS);
   const path = policy.path;
   if (policy.summary !== undefined) {
     yield* Effect.logInfo("Managed policy applies.", {
@@ -206,7 +212,7 @@ const make = Effect.gen(function* () {
       lockedSettings: policy.summary.lockedSettings,
     });
   }
-  return policy;
+  return ManagedPolicy.of({ ...policy, connectEnabled: flags.connect });
 });
 
 // A single-executable server resolves packages on disk only through `require`.

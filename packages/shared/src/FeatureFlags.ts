@@ -15,6 +15,8 @@ const VARIABLE = "T3CODE_FEATURE_FLAGS";
 const config = Config.all({
   secretProviders: Config.Boolean("secret_providers").pipe(Config.withDefault(false)),
   tanstackSource: Config.Boolean("tanstack_source").pipe(Config.withDefault(false)),
+  /** Fork: T3 Connect (relay, Clerk sign-in, push) is off unless this is set. */
+  connect: Config.Boolean("connect").pipe(Config.withDefault(false)),
   /** The public client ID of the T3 Code for GitHub app; unset turns its sign-in off. */
   githubAppClientId: Config.option(Config.String("github_app_client_id")),
 });

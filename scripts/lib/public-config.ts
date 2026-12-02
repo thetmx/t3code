@@ -32,7 +32,7 @@ export function loadRepoEnv({
   const localEnv = readEnvFile(NodePath.join(repoRoot, ".env.local"));
   const config = resolvePublicConfig(baseEnv, localEnv, rootEnv);
 
-  return {
+  const env: Record<string, string | undefined> = {
     ...rootEnv,
     ...localEnv,
     ...baseEnv,
@@ -99,6 +99,37 @@ export function loadRepoEnv({
         }
       : {}),
   };
+  // Fork: T3 Connect is off unless T3CODE_FEATURE_FLAGS names `connect`, so builds ship no relay
+  // URL or Clerk keys and every client hides Connect.
+  if (!hasConnectFlag(env.T3CODE_FEATURE_FLAGS)) {
+    for (const name of Object.keys(env)) {
+      if (CONNECT_CONFIG_NAME.test(name)) delete env[name];
+    }
+  }
+  return env;
+}
+
+const CONNECT_CONFIG_NAME = /^(?:T3CODE_|VITE_T3CODE_|VITE_|EXPO_PUBLIC_)(?:RELAY_URL$|CLERK_)/;
+
+const TRUE_VALUES = ["true", "yes", "on", "1", "y"];
+const BOOLEAN_VALUES = [...TRUE_VALUES, "false", "no", "off", "0", "n"];
+const BOOLEAN_FLAGS = ["secret_providers", "tanstack_source", "connect"];
+
+/**
+ * Mirrors `T3CODE_FEATURE_FLAGS` in `@t3tools/shared/FeatureFlags`: a bare name is true, a later
+ * entry wins, and one invalid boolean turns every flag off.
+ */
+function hasConnectFlag(list: string | undefined) {
+  const flags: Record<string, string> = {};
+  for (const entry of (list ?? "").split(",")) {
+    const separator = entry.indexOf("=");
+    const name = (separator === -1 ? entry : entry.slice(0, separator)).trim();
+    if (name !== "") flags[name] = separator === -1 ? "true" : entry.slice(separator + 1).trim();
+  }
+  const valid = BOOLEAN_FLAGS.every(
+    (name) => flags[name] === undefined || BOOLEAN_VALUES.includes(flags[name]),
+  );
+  return valid && TRUE_VALUES.includes(flags.connect ?? "");
 }
 
 function resolvePublicConfig(...sources: readonly Environment[]): T3CodePublicConfig {

@@ -88,7 +88,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
         assert.include((yield* TestConsole.logLines).join("\n"), `\`${command}\``);
       }).pipe(
         Effect.scoped,
-        Effect.provideService(HostProcess.Environment, {}),
+        Effect.provideService(HostProcess.Environment, { T3CODE_FEATURE_FLAGS: "connect" }),
         Effect.provide(
           Layer.mergeAll(
             ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })),
@@ -334,7 +334,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
         assert.notInclude(printed, `\`${serve.command}\``);
       }).pipe(
         Effect.scoped,
-        Effect.provideService(HostProcess.Environment, {}),
+        Effect.provideService(HostProcess.Environment, { T3CODE_FEATURE_FLAGS: "connect" }),
         Effect.provide(Layer.fresh(TestConsole.layer)),
       ),
     );
