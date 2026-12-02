@@ -105,7 +105,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
           baseDir,
           "--connect",
         ]).pipe(
-          Effect.provideService(HostProcess.Environment, {}),
+          Effect.provideService(HostProcess.Environment, { T3CODE_FEATURE_FLAGS: "connect" }),
           Effect.provide(
             Layer.mergeAll(
               ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })),
@@ -161,7 +161,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
           baseDir,
           "--connect",
         ]).pipe(
-          Effect.provideService(HostProcess.Environment, {}),
+          Effect.provideService(HostProcess.Environment, { T3CODE_FEATURE_FLAGS: "connect" }),
           Effect.provide(
             Layer.mergeAll(
               ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })),
