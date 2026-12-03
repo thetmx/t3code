@@ -1074,7 +1074,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                     title:
                       title.trim() ||
                       surface.target?.name ||
-                      m(msg("Device", { $context: "a simulator or emulator" })),
+                      m(msg({ context: "a simulator or emulator" })`Device`),
                   }
                 : surface,
             ),
@@ -1686,6 +1686,10 @@ export function selectThreadTabCount(
   ref: ScopedThreadRef | null | undefined,
 ): number {
   return ref ? selectThreadRightPanelState(byThreadKey, threadTabsRef(ref)).surfaces.length : 0;
+}
+
+export function isRightPanelOpen(ref: ScopedThreadRef | null): boolean {
+  return selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ref).isOpen;
 }
 
 export function selectThreadPanelVisibility(
