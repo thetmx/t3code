@@ -17,6 +17,7 @@ it.effect("resolves T3CODE_FEATURE_FLAGS lists", () =>
       ],
       ["tanstack_source,typo_flag", { tanstackSource: true }],
       ["connect", { connect: true }],
+      ["browser_cookie_import", { browserCookieImport: true }],
       // One bad value turns every flag off rather than failing startup.
       ["tanstack_source,secret_providers=maybe", {}],
     ];
@@ -25,6 +26,7 @@ it.effect("resolves T3CODE_FEATURE_FLAGS lists", () =>
         secretProviders: false,
         tanstackSource: false,
         connect: false,
+        browserCookieImport: false,
         githubAppClientId: Option.none(),
         ...expected,
       });

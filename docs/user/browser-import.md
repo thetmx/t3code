@@ -2,6 +2,8 @@
 
 Import cookies from another browser into the desktop app's [preview browser](./browser.md) so you can reuse existing signed-in sessions.
 
+Cookie import is off by default. To turn it on, set `T3CODE_FEATURE_FLAGS=browser_cookie_import` in the environment the desktop app starts from, then restart T3 Code.
+
 ## Import a profile
 
 1. Open **Settings → Browser → Browser profiles → Add profile** and choose a browser under **Import from**. The source browser can stay open.

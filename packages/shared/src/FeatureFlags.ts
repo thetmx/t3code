@@ -17,6 +17,8 @@ const config = Config.all({
   tanstackSource: Config.Boolean("tanstack_source").pipe(Config.withDefault(false)),
   /** Fork: T3 Connect (relay, Clerk sign-in, push) is off unless this is set. */
   connect: Config.Boolean("connect").pipe(Config.withDefault(false)),
+  /** Fork: desktop reading other browsers' cookie jars is off unless this is set. */
+  browserCookieImport: Config.Boolean("browser_cookie_import").pipe(Config.withDefault(false)),
   /** The public client ID of the T3 Code for GitHub app; unset turns its sign-in off. */
   githubAppClientId: Config.option(Config.String("github_app_client_id")),
 });

@@ -113,7 +113,7 @@ const CONNECT_CONFIG_NAME = /^(?:T3CODE_|VITE_T3CODE_|VITE_|EXPO_PUBLIC_)(?:RELA
 
 const TRUE_VALUES = ["true", "yes", "on", "1", "y"];
 const BOOLEAN_VALUES = [...TRUE_VALUES, "false", "no", "off", "0", "n"];
-const BOOLEAN_FLAGS = ["secret_providers", "tanstack_source", "connect"];
+const BOOLEAN_FLAGS = ["secret_providers", "tanstack_source", "connect", "browser_cookie_import"];
 
 /**
  * Mirrors `T3CODE_FEATURE_FLAGS` in `@t3tools/shared/FeatureFlags`: a bare name is true, a later
