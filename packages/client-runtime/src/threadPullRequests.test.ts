@@ -557,6 +557,7 @@ describe("threadSearchPullRequests", () => {
         {
           number: 42,
           title: "Fix auth",
+          headBranch: "feature",
           references: ["pingdotgg/t3code#42", url, branchPullRequest.url],
         },
       ]);
