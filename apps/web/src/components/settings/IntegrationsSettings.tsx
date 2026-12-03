@@ -1,4 +1,5 @@
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
+import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
 import { DeviceHostUpdates } from "../device/DeviceHostUpdates";
 import { DeviceToolVersions } from "../device/DeviceToolVersions";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -1446,7 +1447,11 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
   const defaultProfileReadOnly = scope.kind === "project" || scope.kind === "checkout";
   const { environments, isReady: environmentsReady } = useEnvironments();
   const primaryEnvironment = usePrimaryEnvironment();
-  // Cookie import runs on this desktop, whose policy the primary environment reports.
+  // Cookie import runs on this desktop, whose policy and flags the primary environment reports.
+  const cookieImportEnabled = hasFeatureFlag(
+    primaryEnvironment?.serverConfig,
+    "browserCookieImport",
+  );
   const messages = useMessages();
   const cookieImportDenial = managedCapabilityDenial(
     usePrimaryManagedPolicy(),
@@ -1639,7 +1644,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
         "Profiles separate cookies and logins. Incognito data is cleared when the app closes.",
       )}
       control={
-        <Menu onOpenChange={(open) => open && loadSources()}>
+        <Menu onOpenChange={(open) => open && cookieImportEnabled && loadSources()}>
           <MenuTrigger
             render={
               <Button
@@ -1664,51 +1669,53 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
                 <T>You&rsquo;ve reached the profile limit</T>
               </MenuItem>
             ) : null}
-            <MenuSeparator />
-            <MenuGroup>
-              <MenuGroupLabel>
-                <T>Import from</T>
-              </MenuGroupLabel>
-              {cookieImportDenial !== undefined ? (
-                <MenuItem disabled>{cookieImportDenial}</MenuItem>
-              ) : sources === null ? (
-                <MenuItem disabled>
-                  <T>Looking for browsers…</T>
-                </MenuItem>
-              ) : importableSources.length === 0 ? (
-                <MenuItem disabled>
-                  <T>No supported browsers found</T>
-                </MenuItem>
-              ) : (
-                <>
-                  {importableSources.map((source) => (
-                    <MenuItem
-                      key={source.id}
-                      disabled={!settingsHydrated || primaryEnvironment == null}
-                      onClick={() => {
-                        if (!settingsHydrated || primaryEnvironment == null) return;
-                        setImportSession({
-                          source,
-                          environmentId: primaryEnvironment.environmentId,
-                          environmentName: resolveEnvironmentOptionLabel({
-                            isPrimary: true,
+            {cookieImportEnabled ? <MenuSeparator /> : null}
+            {cookieImportEnabled ? (
+              <MenuGroup>
+                <MenuGroupLabel>
+                  <T>Import from</T>
+                </MenuGroupLabel>
+                {cookieImportDenial !== undefined ? (
+                  <MenuItem disabled>{cookieImportDenial}</MenuItem>
+                ) : sources === null ? (
+                  <MenuItem disabled>
+                    <T>Looking for browsers…</T>
+                  </MenuItem>
+                ) : importableSources.length === 0 ? (
+                  <MenuItem disabled>
+                    <T>No supported browsers found</T>
+                  </MenuItem>
+                ) : (
+                  <>
+                    {importableSources.map((source) => (
+                      <MenuItem
+                        key={source.id}
+                        disabled={!settingsHydrated || primaryEnvironment == null}
+                        onClick={() => {
+                          if (!settingsHydrated || primaryEnvironment == null) return;
+                          setImportSession({
+                            source,
                             environmentId: primaryEnvironment.environmentId,
-                            runtimeLabel: primaryEnvironment.label,
-                          }),
-                        });
-                      }}
-                    >
-                      {source.name}
-                    </MenuItem>
-                  ))}
-                  {primaryEnvironment == null ? (
-                    <MenuItem disabled>
-                      <T>Connect to an environment to import cookies</T>
-                    </MenuItem>
-                  ) : null}
-                </>
-              )}
-            </MenuGroup>
+                            environmentName: resolveEnvironmentOptionLabel({
+                              isPrimary: true,
+                              environmentId: primaryEnvironment.environmentId,
+                              runtimeLabel: primaryEnvironment.label,
+                            }),
+                          });
+                        }}
+                      >
+                        {source.name}
+                      </MenuItem>
+                    ))}
+                    {primaryEnvironment == null ? (
+                      <MenuItem disabled>
+                        <T>Connect to an environment to import cookies</T>
+                      </MenuItem>
+                    ) : null}
+                  </>
+                )}
+              </MenuGroup>
+            ) : null}
           </MenuPopup>
         </Menu>
       }
@@ -1942,6 +1949,10 @@ export function BrowserSettingsPanel() {
   const gt = useGT();
   const desktopOnly = !isElectron;
   const desktopOnlyMessage = desktopOnly ? gt("Only available in the desktop app.") : undefined;
+  const cookieImportEnabled = hasFeatureFlag(
+    usePrimaryEnvironment()?.serverConfig,
+    "browserCookieImport",
+  );
 
   return (
     <SettingsPageContainer>
@@ -1951,7 +1962,7 @@ export function BrowserSettingsPanel() {
       <SettingsSection id="browser" title={gt("Browsing")}>
         <SettingsUnavailableGroup message={desktopOnlyMessage}>
           <BrowserProfilesSetting disabled={desktopOnly} />
-          <BrowserCookieSyncSetting disabled={desktopOnly} />
+          {cookieImportEnabled ? <BrowserCookieSyncSetting disabled={desktopOnly} /> : null}
           <BrowserLinkTargetSetting disabled={desktopOnly} />
           <BrowserAutoShowFloatingPreviewSetting disabled={desktopOnly} />
         </SettingsUnavailableGroup>

@@ -2027,6 +2027,7 @@ export const layerWsRpc = (
           featureFlags: {
             secretProviders: featureFlags.secretProviders,
             tanstackSource: featureFlags.tanstackSource,
+            browserCookieImport: featureFlags.browserCookieImport,
           },
           ...Option.match(scratchWorkspaceRoot, {
             onNone: () => ({}),

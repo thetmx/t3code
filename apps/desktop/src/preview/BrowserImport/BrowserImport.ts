@@ -17,11 +17,13 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import { ChildProcessSpawner } from "effect/process";
 
+import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import type { ManagedPolicyFileError } from "@t3tools/shared/managedPolicyFile";
 
@@ -53,6 +55,15 @@ export class BrowserImportFailedError extends Schema.TaggedError<BrowserImportFa
   // IPC preserves only the message; the renderer needs its reason token for user-facing copy.
   override get message(): string {
     return `Importing cookies from ${this.sourceId} failed: ${this.reason}.`;
+  }
+}
+
+export class BrowserImportDisabledError extends Schema.TaggedError<BrowserImportDisabledError>()(
+  "BrowserImportDisabledError",
+  {},
+) {
+  override get message(): string {
+    return "Importing browser cookies is off. Set T3CODE_FEATURE_FLAGS=browser_cookie_import and restart to turn it on.";
   }
 }
 
@@ -126,7 +137,10 @@ export class BrowserImport extends Context.Service<
       readonly scope: string;
       readonly persistent: boolean;
       readonly namespace?: BrowserSession.BrowserSessionPartitionNamespace;
-    }) => Effect.Effect<BrowserImportResult, BrowserImportFailedError | BrowserImportPolicyError>;
+    }) => Effect.Effect<
+      BrowserImportResult,
+      BrowserImportDisabledError | BrowserImportFailedError | BrowserImportPolicyError
+    >;
     /** Imports into the Default profile's partition once per app run; failures are only logged. */
     readonly syncCookies: (input: {
       readonly source: BrowserCookieSyncSource;
@@ -222,6 +236,14 @@ export const make = Effect.gen(function* BrowserImportMake() {
   const managedPolicy = yield* DesktopManagedPolicy.DesktopManagedPolicy;
   const platform = yield* HostProcess.Platform;
   const executablePath = yield* HostProcess.ExecutablePath;
+  // Read per call: shell discovery can set the flags in this environment after startup.
+  const hostEnvironment = yield* HostProcess.Environment;
+  const enabled = Effect.suspend(() =>
+    FeatureFlags.resolve(hostEnvironment.T3CODE_FEATURE_FLAGS),
+  ).pipe(
+    Effect.map((flags) => flags.browserCookieImport),
+    Effect.orElseSucceed(() => false),
+  );
   const platformServices = yield* Effect.context<
     FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner
   >();
@@ -242,7 +264,11 @@ export const make = Effect.gen(function* BrowserImportMake() {
         ...(unavailable === undefined ? {} : { unavailable }),
       } satisfies BrowserImportSource;
     }),
-  ).pipe(Effect.provide(platformServices));
+  ).pipe(
+    Effect.provide(platformServices),
+    Effect.when(enabled),
+    Effect.map(Option.getOrElse(() => [])),
+  );
 
   const importCookies = Effect.fn("BrowserImport.importCookies")(function* (input: {
     readonly input: BrowserImportInput;
@@ -250,6 +276,7 @@ export const make = Effect.gen(function* BrowserImportMake() {
     readonly persistent: boolean;
     readonly namespace?: BrowserSession.BrowserSessionPartitionNamespace;
   }) {
+    if (!(yield* enabled)) return yield* new BrowserImportDisabledError();
     yield* checkBrowserImportPolicy(managedPolicy.read);
     const definition = BROWSER_IMPORT_SOURCES.find(
       (candidate) => candidate.id === input.input.sourceId,
@@ -372,6 +399,7 @@ export const make = Effect.gen(function* BrowserImportMake() {
     readonly scope: string;
     readonly persistent: boolean;
   }) {
+    if (!(yield* enabled)) return;
     const key = [partition.scope, source.sourceId, source.sourceProfileDirectory].join("\u0000");
     const existing = syncs.get(key);
     const sync =

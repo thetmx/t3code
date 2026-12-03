@@ -63,10 +63,13 @@ const layerRejectedBeforeSession = Layer.succeed(
   }),
 );
 
-const withImporter = Effect.fnUntraced(function* () {
+const FLAG_ON = "browser_cookie_import";
+
+const withImporter = Effect.fnUntraced(function* (featureFlags = FLAG_ON) {
   const fileSystem = yield* FileSystem.FileSystem;
   const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3code-import-" });
-  const layerEnvironment = Layer.succeed(HostProcess.Environment, { HOME: home });
+  const environment: NodeJS.ProcessEnv = { HOME: home, T3CODE_FEATURE_FLAGS: featureFlags };
+  const layerEnvironment = Layer.succeed(HostProcess.Environment, environment);
   const context = yield* sourcePathContext.pipe(
     Effect.provideService(HostProcess.Environment, { HOME: home }),
     Effect.provideService(HostProcess.Platform, "darwin"),
@@ -88,7 +91,7 @@ const withImporter = Effect.fnUntraced(function* () {
       ),
     ),
   );
-  return { importer, home, root };
+  return { importer, home, root, environment };
 });
 
 describe("BrowserImport.importCookies", () => {
@@ -167,7 +170,12 @@ describe("BrowserImport.importCookies", () => {
                 }),
               ),
               Layer.provide(DesktopManagedPolicy.layerTest()),
-              Layer.provide(Layer.succeed(HostProcess.Environment, { HOME: home })),
+              Layer.provide(
+                Layer.succeed(HostProcess.Environment, {
+                  HOME: home,
+                  T3CODE_FEATURE_FLAGS: FLAG_ON,
+                }),
+              ),
               Layer.provide(Layer.succeed(HostProcess.Platform, platform)),
               Layer.provide(Layer.succeed(HostProcess.ExecutablePath, "/fixture/t3code")),
               Layer.provide(NodeServices.layer),
@@ -238,6 +246,30 @@ describe("BrowserImport.importCookies", () => {
       assert.equal(error.reason, "unknownSourceProfile");
     }).pipe(Effect.provide(NodeServices.layer)),
   );
+
+  it.effect("lists and imports nothing unless the browser_cookie_import flag is on", () =>
+    Effect.gen(function* () {
+      const { importer, environment } = yield* withImporter("");
+
+      assert.deepEqual(yield* importer.listSources, []);
+      const error = yield* importer
+        .importCookies({
+          input: {
+            sourceId: "helium",
+            sourceProfileDirectory: "Default",
+            targetProfileId: "default",
+          },
+          scope: "persist:t3code-preview-test",
+          persistent: true,
+        })
+        .pipe(Effect.flip);
+      assert.instanceOf(error, BrowserImport.BrowserImportDisabledError);
+
+      // Shell discovery sets the flags in the same environment after startup.
+      environment.T3CODE_FEATURE_FLAGS = FLAG_ON;
+      assert.isNotEmpty(yield* importer.listSources);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
 });
 
 describe("BrowserImport.syncCookies", () => {
@@ -289,7 +321,12 @@ describe("BrowserImport.syncCookies", () => {
                 }),
               ),
               Layer.provide(DesktopManagedPolicy.layerTest()),
-              Layer.provide(Layer.succeed(HostProcess.Environment, { HOME: home })),
+              Layer.provide(
+                Layer.succeed(HostProcess.Environment, {
+                  HOME: home,
+                  T3CODE_FEATURE_FLAGS: FLAG_ON,
+                }),
+              ),
               Layer.provide(Layer.succeed(HostProcess.Platform, "linux")),
               Layer.provide(Layer.succeed(HostProcess.ExecutablePath, "/fixture/t3code")),
               Layer.provide(NodeServices.layer),
