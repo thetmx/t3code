@@ -1332,13 +1332,15 @@ describe("DesktopShellEnvironment", () => {
         processSpawner: ChildProcessSpawner.make((command) => {
           if (command._tag !== "StandardCommand") return Effect.succeed(makeProcess(""));
           if (command.command === "powershell.exe") {
-            return Effect.succeed(makeProcess(envOutput({ PATH: "C:\\mise\\shims;C:\\Windows" })));
+            return Effect.succeed(
+              makeProcess(powershellEnvOutput({ PATH: "C:\\mise\\shims;C:\\Windows" })),
+            );
           }
           pwshProbes += 1;
           // Right after sign-in, both startup pwsh probes outlast the 5 s timeout.
           if (pwshProbes <= 2) return Effect.succeed(makeSlowProcess("", "1 hour"));
           return Effect.succeed(
-            makeProcess(envOutput({ PATH: "C:\\mise\\installs\\node\\bin;C:\\Windows" })),
+            makeProcess(powershellEnvOutput({ PATH: "C:\\mise\\installs\\node\\bin;C:\\Windows" })),
           );
         }),
         use: (service) =>
@@ -1369,12 +1371,12 @@ describe("DesktopShellEnvironment", () => {
             if (command._tag !== "StandardCommand") return Effect.succeed(makeProcess(""));
             if (command.command === "powershell.exe") {
               return Effect.succeed(
-                makeProcess(envOutput({ PATH: "C:\\mise\\shims;C:\\Windows" })),
+                makeProcess(powershellEnvOutput({ PATH: "C:\\mise\\shims;C:\\Windows" })),
               );
             }
             if (failure === "nonzero exit") {
               if (command.args.includes("-NoProfile")) {
-                return Effect.succeed(makeProcess(envOutput({ PATH: "C:\\Windows" })));
+                return Effect.succeed(makeProcess(powershellEnvOutput({ PATH: "C:\\Windows" })));
               }
               if (!failedProfile) {
                 failedProfile = true;
@@ -1386,7 +1388,9 @@ describe("DesktopShellEnvironment", () => {
             if (failure === "timeout" && pwshProbes <= 4)
               return Effect.succeed(makeSlowProcess("", "1 hour"));
             return Effect.succeed(
-              makeProcess(envOutput({ PATH: "C:\\mise\\installs\\node\\bin;C:\\Windows" })),
+              makeProcess(
+                powershellEnvOutput({ PATH: "C:\\mise\\installs\\node\\bin;C:\\Windows" }),
+              ),
             );
           }),
           use: (service) =>
