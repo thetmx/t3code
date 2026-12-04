@@ -563,7 +563,7 @@ it("offers a recovery when the thread's branch is checked out in the project fol
         : [],
     );
   // Without a code the client shows no recovery action, so every later send fails the same way.
-  expect(settled).toEqual([expect.objectContaining({ code: expect.any(String) })]);
+  expect(settled).toEqual([expect.objectContaining({ code: WORKSPACE_MISSING_ERROR_CODE })]);
 });
 
 const restoreLeaseExists = vi.fn(() => Effect.succeed(false));

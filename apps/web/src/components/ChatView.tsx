@@ -4802,7 +4802,13 @@ export default function ChatView(props: ChatViewProps) {
           />
         )}
         {activeThreadRef && !embedded ? (
-          <RightPanelTerminalReconciler threadRef={activeThreadRef} />
+          <>
+            <RightPanelTerminalReconciler threadRef={activeThreadRef} />
+            <RightPanelTerminalReconciler
+              threadRef={activeThreadRef}
+              groupRef={threadTabsRef(activeThreadRef)}
+            />
+          </>
         ) : null}
       </div>
 
