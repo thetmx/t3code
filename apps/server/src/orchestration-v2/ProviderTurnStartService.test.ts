@@ -28,6 +28,8 @@ import {
   ProjectId,
   EnvironmentId,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
+  WORKSPACE_MISSING_ERROR_CODE,
+  missingWorkspaceMessage,
   type OrchestrationV2Checkpoint,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
@@ -125,6 +127,7 @@ async function startAfterMissingWorktree(options?: {
   /** Paths that exist on the fake disk, mapped to where their symlinks lead. */
   readonly realPaths?: Record<string, string>;
   readonly recreateFails?: boolean;
+  readonly recreateFailure?: GitCommandError;
   readonly setup?: Effect.Effect<
     ProjectSetupScriptRunner.ProjectSetupScriptRunnerResult,
     ProjectSetupScriptRunner.ProjectSetupScriptRunnerError
@@ -187,16 +190,18 @@ async function startAfterMissingWorktree(options?: {
   const pruneWorktrees = vi.fn(() => Effect.void);
   const createWorktree = vi.fn(
     (): ReturnType<GitWorkflow.GitWorkflowService["Service"]["createWorktree"]> =>
-      options?.recreateFails
-        ? Effect.fail(
-            new GitCommandError({
-              operation: "createWorktree",
-              command: "git worktree add",
-              cwd: "/tmp/provider-turn-start-project",
-              detail: "simulated failure",
-            }),
-          )
-        : Effect.succeed({} as never),
+      options?.recreateFailure
+        ? Effect.fail(options.recreateFailure)
+        : options?.recreateFails
+          ? Effect.fail(
+              new GitCommandError({
+                operation: "createWorktree",
+                command: "git worktree add",
+                cwd: "/tmp/provider-turn-start-project",
+                detail: "simulated failure",
+              }),
+            )
+          : Effect.succeed({} as never),
   );
   const removeWorktree = vi.fn(() => Effect.void);
   const runForThread = vi.fn(
@@ -537,6 +542,28 @@ it.each([
     ...(input.realPaths ? { realPaths: input.realPaths } : {}),
   });
   expect(result.createWorktree).toHaveBeenCalledTimes(input.recreated ? 1 : 0);
+});
+
+it("offers a recovery when the thread's branch is checked out in the project folder", async () => {
+  const harness = await startAfterMissingWorktree({
+    recreateFailure: new GitCommandError({
+      operation: "GitVcsDriver.createWorktree",
+      command: "git",
+      cwd: "/tmp/provider-turn-start-project",
+      reason: "branch_checked_out_in_worktree",
+      detail: "git worktree add failed",
+    }),
+    willRetry: false,
+  });
+  const settled = harness.writeIfRunCurrent.mock.calls
+    .flatMap((call) => (call as unknown as [{ events: OrchestrationV2DomainEvent[] }])[0].events)
+    .flatMap((event) =>
+      event.type === "turn-item.updated" && event.payload.type === "error"
+        ? [event.payload.failure]
+        : [],
+    );
+  // Without a code the client shows no recovery action, so every later send fails the same way.
+  expect(settled).toEqual([expect.objectContaining({ code: expect.any(String) })]);
 });
 
 const restoreLeaseExists = vi.fn(() => Effect.succeed(false));
@@ -2512,7 +2539,8 @@ effectIt.effect(
         {
           type: "error",
           failure: {
-            message: `Could not recreate the worktree for branch 'feature/restore' at ${worktreePath}.`,
+            code: WORKSPACE_MISSING_ERROR_CODE,
+            message: missingWorkspaceMessage(worktreePath),
           },
         },
       ]);
