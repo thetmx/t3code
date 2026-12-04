@@ -44,18 +44,16 @@ export function PullRequestWatchSettingsSection() {
   };
 
   return (
-    <SettingsSection title={gt("Pull request watching")}>
+    <SettingsSection title={gt`Pull request watching`}>
       <SettingsRow
         serverScoped
         settingKeys={["pullRequestWatchIgnoredChecks"]}
         {...searchableSetting("pull-request-watch-ignored-checks")}
-        description={gt(
-          "Checks a watching agent does not wait for, such as approval bots that stay pending until someone reviews. Each pattern is a case-insensitive regular expression matched anywhere in the check name.",
-        )}
+        description={gt`Checks a watching agent does not wait for, such as approval bots that stay pending until someone reviews. Each pattern is a case-insensitive regular expression matched anywhere in the check name.`}
         resetAction={
           mixed || ignored.length > 0 ? (
             <SettingResetButton
-              ariaLabel={gt("Reset ignored checks to default")}
+              ariaLabel={gt`Reset ignored checks to default`}
               onClick={() => save([])}
             />
           ) : null
@@ -64,19 +62,13 @@ export function PullRequestWatchSettingsSection() {
         <div className="mt-3 max-w-xl min-w-0 space-y-2 pb-3.5">
           {ignored.map((saved) => (
             <div key={saved} className="flex min-w-0 items-center gap-1.5">
-              <Input
-                size="sm"
-                font="mono"
-                value={saved}
-                readOnly
-                aria-label={gt("Ignored check")}
-              />
+              <Input size="sm" font="mono" value={saved} readOnly aria-label={gt`Ignored check`} />
               <Button
                 type="button"
                 size="icon-micro"
                 variant="ghost-destructive"
                 onClick={() => save(ignored.filter((current) => current !== saved))}
-                aria-label={gt("Remove {pattern}", { pattern: saved })}
+                aria-label={gt`Remove ${{ pattern: saved }}`}
               >
                 <XIcon />
               </Button>
@@ -94,11 +86,9 @@ export function PullRequestWatchSettingsSection() {
               font="mono"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder={
-                mixed ? gt("Mixed. Patterns you add replace all of them.") : "^policy-bot"
-              }
+              placeholder={mixed ? gt`Mixed. Patterns you add replace all of them.` : "^policy-bot"}
               spellCheck={false}
-              aria-label={gt("New ignored check pattern")}
+              aria-label={gt`New ignored check pattern`}
               aria-invalid={error !== null}
             />
             <Button type="submit" size="sm" variant="outline" disabled={!canAdd}>

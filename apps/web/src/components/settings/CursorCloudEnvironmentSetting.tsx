@@ -43,7 +43,7 @@ export function CursorCloudEnvironmentSetting({
     const cause = squashAtomCommandFailure(result);
     return cause instanceof Error
       ? (thrownErrorMessage(cause, m) ?? cause.message)
-      : gt("Couldn't change this setting.");
+      : gt`Couldn't change this setting.`;
   };
 
   const turnOn = async () => {
@@ -95,22 +95,20 @@ export function CursorCloudEnvironmentSetting({
   const enabled = cloudEnvironmentId !== null;
   return (
     <SettingsRow
-      title={gt("Cursor Cloud")}
+      title={gt`Cursor Cloud`}
       description={
         enabled
           ? connected
-            ? gt("Cursor Cloud is an environment of its own. Its agents run on Cursor's VMs.")
-            : gt("Cursor Cloud is running on this computer but this app isn't connected to it.")
-          : gt(
-              "Add an environment whose agents run on Cursor's VMs. It runs beside this computer's server and uses your Cursor sign-in.",
-            )
+            ? gt`Cursor Cloud is an environment of its own. Its agents run on Cursor's VMs.`
+            : gt`Cursor Cloud is running on this computer but this app isn't connected to it.`
+          : gt`Add an environment whose agents run on Cursor's VMs. It runs beside this computer's server and uses your Cursor sign-in.`
       }
       status={error ? <span className="block text-destructive">{error}</span> : null}
       control={
         <div className="flex items-center gap-2">
           {enabled && !connected ? (
             <Button size="sm" variant="outline" disabled={isUpdating} onClick={() => void turnOn()}>
-              {gt("Connect")}
+              {gt`Connect`}
             </Button>
           ) : null}
           <Button
@@ -120,7 +118,7 @@ export function CursorCloudEnvironmentSetting({
             onClick={() => void (enabled ? turnOff() : turnOn())}
           >
             {isUpdating ? <Spinner size="sm" /> : null}
-            {enabled ? gt("Remove") : gt("Set up")}
+            {enabled ? gt`Remove` : gt`Set up`}
           </Button>
         </div>
       }

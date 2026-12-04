@@ -373,6 +373,16 @@ export function resolveShortcutCommand(
   keybindings: ResolvedKeybindingsConfig,
   options?: ShortcutMatchOptions,
 ): KeybindingCommand | null {
+  const match = (fallback: boolean) => matchShortcutCommand(event, keybindings, options, fallback);
+  return match(false) ?? (event.key.toLowerCase() === "i\u0307" ? match(true) : null);
+}
+
+function matchShortcutCommand(
+  event: ShortcutEventLike,
+  keybindings: ResolvedKeybindingsConfig,
+  options: ShortcutMatchOptions | undefined,
+  allowDottedIFallback: boolean,
+): KeybindingCommand | null {
   const platform = resolvePlatform(options);
   const context = resolveContext(options);
   if (options?.context?.editableFocus === undefined && typeof document !== "undefined") {
@@ -390,10 +400,16 @@ export function resolveShortcutCommand(
       const [leader, next] = binding.chord;
       if (pending) {
         if (shortcutConflictKey(leader, platform) !== pending.leaderKey) continue;
-        if (!matchesKeybindingShortcut(event, next, platform, keyboardLayoutMap)) continue;
+        if (
+          !matchesKeybindingShortcut(event, next, platform, keyboardLayoutMap, allowDottedIFallback)
+        )
+          continue;
         return binding.command;
       }
-      if (!matchesKeybindingShortcut(event, leader, platform, keyboardLayoutMap)) continue;
+      if (
+        !matchesKeybindingShortcut(event, leader, platform, keyboardLayoutMap, allowDottedIFallback)
+      )
+        continue;
       const startContext = chordStartContext(event, context, options?.context);
       if (!startContext || !matchesWhenClause(binding.whenAst, startContext)) continue;
       beginChord(event, leader, platform);
@@ -407,6 +423,7 @@ export function resolveShortcutCommand(
         shortcutForContext(binding, context),
         platform,
         keyboardLayoutMap,
+        allowDottedIFallback,
       )
     )
       continue;

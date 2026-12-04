@@ -34,7 +34,7 @@ export function ThreadSnoozePicker(props: {
     <CommandDialog open={props.open} onOpenChange={props.onOpenChange}>
       {props.open ? (
         <CommandDialogPopup
-          aria-label={gt("Snooze thread")}
+          aria-label={gt`Snooze thread`}
           className="overflow-hidden"
           data-command-palette="true"
           onBackdropPointerDown={() => props.onOpenChange(false)}
@@ -111,7 +111,7 @@ function SnoozePickerContent(props: {
       kind: "action",
       value: "snooze:custom",
       searchTerms: ["custom"],
-      title: gt("Custom…", { $context: "custom snooze time" }),
+      title: gt({ context: "custom snooze time" })`Custom…`,
       icon: <CalendarClockIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         const choice = await requestCustomSnooze();
@@ -122,11 +122,11 @@ function SnoozePickerContent(props: {
 
   return (
     <CommandPaletteContent
-      aria-label={gt("Snooze thread")}
+      aria-label={gt`Snooze thread`}
       autoHighlight="always"
-      escapeLabel={gt("Close")}
-      footerActionLabel={gt("Snooze", { $context: "verb, snoozes the thread" })}
-      inputProps={{ placeholder: gt("Snooze until… or type 2h, 3d") }}
+      escapeLabel={gt`Close`}
+      footerActionLabel={gt({ context: "verb, snoozes the thread" })`Snooze`}
+      inputProps={{ placeholder: gt`Snooze until… or type 2h, 3d` }}
       mode="none"
       onItemHighlighted={(value) => {
         setHighlightedItemValue(typeof value === "string" ? value : null);

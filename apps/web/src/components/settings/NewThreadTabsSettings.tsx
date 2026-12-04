@@ -47,13 +47,11 @@ export function NewThreadTabsSettings() {
   return (
     <SettingsRow
       {...searchableSetting("new-thread-tabs")}
-      description={gt(
-        "Tabs opened in order when you start a thread. The conversation stays in front. Terminals start empty and browsers start blank.",
-      )}
+      description={gt`Tabs opened in order when you start a thread. The conversation stays in front. Terminals start empty and browsers start blank.`}
       resetAction={
         tabs.length > 0 ? (
           <SettingResetButton
-            ariaLabel={gt("Reset tabs for new threads to default")}
+            ariaLabel={gt`Reset tabs for new threads to default`}
             onClick={() => setTabs([])}
           />
         ) : null
@@ -92,7 +90,7 @@ export function NewThreadTabsSettings() {
                   size="icon-xs"
                   variant="ghost-muted"
                   disabled={index === 0}
-                  aria-label={gt("Move {label} up", { label })}
+                  aria-label={gt`Move ${{ label }} up`}
                   onClick={() => move(index, -1)}
                 >
                   <ArrowUpIcon />
@@ -101,7 +99,7 @@ export function NewThreadTabsSettings() {
                   size="icon-xs"
                   variant="ghost-muted"
                   disabled={index === tabs.length - 1}
-                  aria-label={gt("Move {label} down", { label })}
+                  aria-label={gt`Move ${{ label }} down`}
                   onClick={() => move(index, 1)}
                 >
                   <ArrowDownIcon />
@@ -109,7 +107,7 @@ export function NewThreadTabsSettings() {
                 <Button
                   size="icon-xs"
                   variant="ghost-muted"
-                  aria-label={gt("Remove {label}", { label })}
+                  aria-label={gt`Remove ${{ label }}`}
                   onClick={() => setTabs(tabs.filter((_, entryIndex) => entryIndex !== index))}
                 >
                   <XIcon />

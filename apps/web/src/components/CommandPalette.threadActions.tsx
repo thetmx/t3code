@@ -87,7 +87,7 @@ export function buildThreadStateActionItems(
               kind: "action",
               value: "snooze:custom",
               searchTerms: ["custom", "pick a time", "date"],
-              title: resolve(msg("Custom…", { $context: "custom snooze time" })),
+              title: resolve(msg({ context: "custom snooze time" })`Custom…`),
               icon: <CalendarClockIcon className={ITEM_ICON_CLASS} />,
               run: input.onCustomSnooze,
             },
