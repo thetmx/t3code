@@ -3469,7 +3469,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         platform: navigator.platform,
         matchCommand: (candidate) =>
           capture
-            ? threadTraversalDirectionFromCommand(candidate) !== null
+            ? threadTraversalDirectionFromCommand(candidate) !== null ||
+              threadAttentionTraversalDirectionFromCommand(candidate) !== null
             : threadJumpIndexFromCommand(candidate) !== null,
         readContext: () => threadShortcutContext(routeThreadRef),
       });
@@ -3488,8 +3489,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       // Traversal runs before a focused editor can consume the key. Jumps wait for the
       // bubble phase, because focused widgets (the SSH host suggestions) claim them.
       const traversalDirection = capture ? threadTraversalDirectionFromCommand(command) : null;
+      const attentionDirection = capture
+        ? threadAttentionTraversalDirectionFromCommand(command)
+        : null;
       const jumpIndex = capture ? null : threadJumpIndexFromCommand(command ?? "");
-      if (traversalDirection === null && jumpIndex === null) return;
+      if (traversalDirection === null && attentionDirection === null && jumpIndex === null) return;
       if (blockConfirmationShortcut(event)) return;
       if (traversalDirection !== null) {
         const target = resolveAdjacentThreadId({
@@ -3522,7 +3526,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         navigateToRowKey(target);
         return;
       }
-      const attentionDirection = threadAttentionTraversalDirectionFromCommand(command);
       if (attentionDirection !== null) {
         // Settled and snoozed threads are parked on purpose. A snoozed thread
         // that needs you again has already left the snoozed shelf.

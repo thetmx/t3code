@@ -81,6 +81,7 @@ vi.mock(import("../state/server"), async (original) => {
     { key: "mod+1", command: "thread.jump.1" },
     { key: "mod+2", command: "thread.jump.2" },
     { key: "mod+shift+[", command: "thread.previous" },
+    { key: "mod+alt+]", command: "thread.nextAttention" },
   ]);
   return { ...(await original()), primaryServerKeybindingsAtom: Atom.make(keybindings) };
 });
@@ -215,6 +216,43 @@ describe("sidebar numbered jumps", () => {
     await vi.waitFor(() =>
       expect(screen.router!.state.location.pathname).toBe(`/draft/${draftId}`),
     );
+  });
+});
+
+describe("sidebar attention traversal", () => {
+  it("next needing attention opens another stopped thread", async () => {
+    using stack = new DisposableStack();
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
+    using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+    const web = project("web");
+    vi.mocked(useProjects).mockReturnValue([web]);
+    const threads = [threadShell(web.id, 0), threadShell(web.id, 1)];
+    vi.mocked(useQuietThreadShells).mockReturnValue(threads);
+    const threadRef = scopeThreadRef(threads[0]!.environmentId, threads[0]!.id);
+    vi.mocked(useThreadRouteTarget).mockReturnValue({ kind: "server", threadRef });
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: null,
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn(),
+      routeDraftId: null,
+      routeThreadRef: threadRef,
+    });
+
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+    await expect.element(screen.getByText("Thread 1").first()).toBeInTheDocument();
+    const before = screen.router!.state.location.pathname;
+
+    await userEvent.keyboard("{Control>}{Alt>}{BracketRight}{/Alt}{/Control}");
+    await vi.waitFor(() => expect(screen.router!.state.location.pathname).toContain("thread-1"));
+    expect(before).not.toContain("thread-1");
   });
 });
 

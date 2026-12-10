@@ -11953,7 +11953,7 @@
   "2c1b72057929c0eb": ["Remove ", ["item"]],
   "c8c52fccfab3ed12": "Inactive days",
   "bd1801b4c1402c9f": "Auto-settle defaults differ",
-  "14cf9a41c47cee73": "Fold busy threads into a Working section, and threads waiting on background work or pull request checks into a Waiting section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
+  "58a01759aceda99a": "Fold busy threads into a Working section, and threads waiting on background work into a Waiting section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
   "3a260203f2c67208": "Reports go to the T3 team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "dd96626316161779": ["Download ", ["model"], "?"],
   "99efdf5c165f63db": [

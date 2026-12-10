@@ -367,7 +367,10 @@ export function useThreadActions() {
     reportFailure: false,
   });
   const sidebarThreadSortOrder = useClientSettings((settings) => settings.sidebarThreadSortOrder);
-  const workingShelfEnabled = useClientSettings((settings) => settings.sidebarWorkingShelfEnabled);
+  // Boring mode's folders replace the Working shelf, so nothing is hidden there.
+  const workingShelfEnabled = useClientSettings(
+    (settings) => settings.sidebarWorkingShelfEnabled && !settings.boringSidebarEnabled,
+  );
   const confirmThreadDelete = useClientSettings((settings) => settings.confirmThreadDelete);
   const confirmThreadUnpin = useClientSettings((settings) => settings.confirmThreadUnpin);
   const clearComposerDraftForThread = useComposerDraftStore((store) => store.clearDraftThread);

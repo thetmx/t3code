@@ -12169,7 +12169,7 @@
   "2c1b72057929c0eb": [["item"], " entfernen"],
   "c8c52fccfab3ed12": "Inaktive Tage",
   "bd1801b4c1402c9f": "Standards für automatisches Erledigen unterscheiden sich",
-  "14cf9a41c47cee73": "Beschäftigte Threads in einen Bereich „Arbeitet“ einklappen und Threads, die auf Hintergrundarbeit oder Pull-Request-Checks warten, in einen Bereich „Wartend“. Sie kehren oben in die Liste zurück, wenn sie dich brauchen. Solange dies aktiviert ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
+  "58a01759aceda99a": "Beschäftigte Threads in einen Bereich „Arbeitet“ einklappen und Threads, die auf Hintergrundarbeit warten, in einen Bereich „Wartend“. Sie kehren oben in die Liste zurück, wenn sie dich brauchen. Solange dies aktiviert ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
   "3a260203f2c67208": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "dd96626316161779": [["model"], " herunterladen?"],
   "99efdf5c165f63db": [

@@ -172,6 +172,29 @@ describe("CommandPalette open intents", () => {
     );
   });
 
+  it("searches the composer's environment choices, not the add-project environments", async () => {
+    setup();
+    const select = vi.fn();
+    await using _screen = await render(<CommandPalette>{null}</CommandPalette>);
+
+    openCommandPalette({
+      environment: [
+        {
+          id: EnvironmentId.make("devbox"),
+          label: "Devbox",
+          description: null,
+          machine: "server",
+          selected: false,
+          select,
+        },
+      ],
+    });
+    await userEvent.fill(page.getByPlaceholder("Search..."), "dev");
+    await page.getByRole("option", { name: /Devbox/ }).click();
+
+    await vi.waitFor(() => expect(select).toHaveBeenCalledOnce());
+  });
+
   it("shows the environment label on scratch threads without a project", async () => {
     const environmentId = EnvironmentId.make("remote");
     setup({

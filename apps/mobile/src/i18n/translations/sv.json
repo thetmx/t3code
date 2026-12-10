@@ -12048,7 +12048,7 @@
   "2c1b72057929c0eb": ["Ta bort ", ["item"]],
   "c8c52fccfab3ed12": "Inaktiva dagar",
   "bd1801b4c1402c9f": "Standardvärdena för automatisk markering som klar skiljer sig åt",
-  "14cf9a41c47cee73": "Fäll ihop upptagna trådar i ett Arbetar-avsnitt och trådar som väntar på bakgrundsarbete eller pull request-kontroller i ett Väntar-avsnitt. De kommer tillbaka högst upp i listan när de behöver dig. Medan detta är på sorteras aktiva trådar efter tid och kan inte flyttas.",
+  "58a01759aceda99a": "Fäll ihop upptagna trådar i ett Arbetar-avsnitt och trådar som väntar på bakgrundsarbete i ett Väntar-avsnitt. De kommer tillbaka högst upp i listan när de behöver dig. Medan detta är på sorteras aktiva trådar efter tid och kan inte flyttas.",
   "3a260203f2c67208": "Rapporter skickas till T3-teamet. En rapport du ber om visas för dig först i ett kort med en översikt över de senaste omgångarna. Slå på Ta med konversationen där för att lägga till meddelandena från de omgångar rapporten gäller.",
   "dd96626316161779": ["Ladda ned ", ["model"], "?"],
   "99efdf5c165f63db": [

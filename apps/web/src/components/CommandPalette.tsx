@@ -402,7 +402,7 @@ function openIntentView(
         addonIcon: <ServerIcon className={ADDON_ICON_CLASS} />,
         groups: [
           {
-            value: "environments",
+            value: "select-environment",
             label: resolve(msg("Select environment")),
             items: enumerateCommandPaletteItems(
               intent.options.map((option): CommandPaletteActionItem => ({

@@ -12148,7 +12148,7 @@
   "2c1b72057929c0eb": ["Quitar ", ["item"]],
   "c8c52fccfab3ed12": "Días de inactividad",
   "bd1801b4c1402c9f": "Los valores predeterminados de resolución automática difieren",
-  "14cf9a41c47cee73": "Agrupa los hilos ocupados en una sección Trabajando y los hilos que esperan trabajo en segundo plano o comprobaciones de pull requests en una sección En espera. Vuelven al principio de la lista cuando te necesitan. Mientras esté activado, los hilos activos se ordenan por tiempo y no se pueden mover.",
+  "58a01759aceda99a": "Agrupa los hilos ocupados en una sección Trabajando y los hilos que esperan trabajo en segundo plano en una sección En espera. Vuelven al principio de la lista cuando te necesitan. Mientras esté activado, los hilos activos se ordenan por tiempo y no se pueden mover.",
   "3a260203f2c67208": "Los informes se envían al equipo de T3. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
   "dd96626316161779": ["¿Descargar ", ["model"], "?"],
   "99efdf5c165f63db": [

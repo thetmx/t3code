@@ -12127,7 +12127,7 @@
   "2c1b72057929c0eb": ["Remover ", ["item"]],
   "c8c52fccfab3ed12": "Dias inativos",
   "bd1801b4c1402c9f": "Os padrões de conclusão automática diferem",
-  "14cf9a41c47cee73": "Agrupa as threads ocupadas em uma seção Trabalhando e as threads que aguardam trabalho em segundo plano ou verificações de pull request em uma seção Aguardando. Elas voltam ao topo da lista quando precisam de você. Enquanto isso estiver ativado, as threads ativas são ordenadas por horário e não podem ser movidas.",
+  "58a01759aceda99a": "Agrupa as threads ocupadas em uma seção Trabalhando e as threads que aguardam trabalho em segundo plano em uma seção Aguardando. Elas voltam ao topo da lista quando precisam de você. Enquanto isso estiver ativado, as threads ativas são ordenadas por horário e não podem ser movidas.",
   "3a260203f2c67208": "Os relatórios vão para a equipe do T3. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
   "dd96626316161779": ["Baixar ", ["model"], "?"],
   "99efdf5c165f63db": [
