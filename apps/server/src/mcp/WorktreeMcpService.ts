@@ -257,6 +257,8 @@ const make = Effect.gen(function* () {
     let worktreeBaseRef = baseRef;
     let baseRefName = baseRef;
     let startedFromOrigin = false;
+    // Set when a repository the project only contains could not get its worktree.
+    let leftOutDetail: string | undefined;
     if (startFromOrigin && projectIsRepository) {
       const resolvedRemoteBase = yield* gitWorkflow
         .fetchWorktreeBaseCommit({ cwd: projectCwd, refName: baseRef })
@@ -309,6 +311,9 @@ const make = Effect.gen(function* () {
                         startedFromOrigin =
                           !created.laidOutByProject &&
                           (startedFromOrigin || created.repositoriesStartedFromOrigin);
+                        leftOutDetail = TaskFolders.leftOutRepositoriesDetail(
+                          created.skippedRepositories,
+                        );
                         return {
                           path: created.taskFolder.projectPath,
                           refName: created.branch,
@@ -346,21 +351,21 @@ const make = Effect.gen(function* () {
                 }),
         ).pipe(Effect.ignoreCause({ log: true }));
 
-        // The saved setup script is the project's code too: below Full access it waits for a person.
-        const setupWaitsForFullAccess =
-          (input.runSetupScript ?? true) &&
-          (yield* projectCommandsNow) === "agent-below-full-access";
+        const setupPermission = input.runSetupScript === false ? null : yield* projectCommandsNow;
         // Setup finishes before the binding and the continuation, so the resumed
         // agent never starts in a checkout a blocking script is still preparing
         // (or that failed to prepare). Any failure, or a cancel, takes the
         // worktree down again: nothing is bound yet.
         const runSetupScript: Effect.Effect<WorktreeMcpSetupScriptStatus, WorktreeMcpFailure> =
-          (input.runSetupScript ?? true) && !setupWaitsForFullAccess
+          setupPermission === "permitted"
             ? ProjectSetupScriptRunner.runForThreadSettled(setupScriptRunner, {
                 threadId: scope.thread.threadId,
                 projectId: projection.thread.projectId,
                 projectCwd,
                 worktreePath,
+                canWriteCommand: projectCommandsNow.pipe(
+                  Effect.map((policy) => policy === "permitted"),
+                ),
                 project: {
                   id: project.id,
                   workspaceRoot: project.workspaceRoot,
@@ -473,10 +478,10 @@ const make = Effect.gen(function* () {
               ? "Handoff recorded. Changing the workspace detaches this provider session, so the current turn ends shortly after this call; the queued continuation prompt then starts the next turn inside the worktree with the conversation preserved. The worktree is not removed automatically when the thread is deleted."
               : "Handoff recorded. Changing the workspace detaches this provider session, so the current turn ends shortly after this call; the conversation continues inside the worktree when the thread receives its next message. Pass continuationPrompt to resume automatically. The worktree is not removed automatically when the thread is deleted."
           }${
-            setupWaitsForFullAccess
+            setupPermission === "agent-below-full-access"
               ? " Project setup scripts do not run for a handoff from a thread below Full access."
               : ""
-          }`,
+          }${leftOutDetail === undefined ? "" : ` ${leftOutDetail}`}`,
         };
         return result;
       }),
@@ -517,11 +522,25 @@ const make = Effect.gen(function* () {
       const project = yield* loadProject(scope, projection.thread.projectId);
 
       const defaultStartFromOrigin = yield* readDefaultStartFromOrigin(project.id);
+      const { worktreePath, branch: recordedBranch } = projection.thread;
+      // The record follows HEAD only while a client watches it or at turn end; ask Git instead.
+      const checkedOutBranch =
+        worktreePath === null
+          ? null
+          : yield* gitWorkflow.currentBranch(worktreePath).pipe(Effect.orElseSucceed(() => null));
+      if (
+        worktreePath !== null &&
+        checkedOutBranch !== null &&
+        checkedOutBranch !== recordedBranch
+      ) {
+        // Publishing the branch lets WorktreeBranchSync update every thread on this worktree.
+        yield* vcsStatusBroadcaster.refreshAfterCheckout(worktreePath);
+      }
 
       const result: WorktreeMcpStatusResult = {
-        attached: projection.thread.worktreePath !== null,
-        worktreePath: projection.thread.worktreePath,
-        branch: projection.thread.branch,
+        attached: worktreePath !== null,
+        worktreePath,
+        branch: checkedOutBranch ?? recordedBranch,
         projectWorkspaceRoot: project.workspaceRoot,
         defaultStartFromOrigin,
       };

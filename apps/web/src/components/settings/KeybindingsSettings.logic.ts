@@ -10,10 +10,12 @@ import {
 import {
   DEFAULT_RESOLVED_KEYBINDINGS,
   isChordLeaderShortcut,
+  duplicateSymbolLetterKey,
   parseKeybindingShortcut,
   parseKeybindingWhenExpression,
   US_SHIFTED_TO_UNSHIFTED_KEYS,
 } from "@t3tools/shared/keybindings";
+import { foldSearchText } from "@t3tools/shared/path";
 import { msg, type Msg } from "gt-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
@@ -24,6 +26,7 @@ import {
   shortcutForContext,
   shortcutKeyFromEvent,
 } from "../../keybindings";
+import { getKeyboardLayoutMap } from "../../keyboardLayout";
 import { isMacPlatform } from "../../lib/utils";
 import { METRIC_OPTIONS, WINDOW_OPTIONS } from "../usage/usageShortcuts";
 
@@ -91,7 +94,7 @@ export const DEFAULT_WHEN_VARIABLE =
   ) ?? "terminalFocus";
 const KNOWN_WHEN_VARIABLES = new Set(DEFAULT_WHEN_VARIABLES);
 
-export function shortcutToKeybindingParts(shortcut: KeybindingShortcut): ReadonlyArray<string> {
+function shortcutToKeybindingParts(shortcut: KeybindingShortcut): ReadonlyArray<string> {
   const parts: string[] = [];
   if (shortcut.modKey) parts.push("mod");
   if (shortcut.metaKey) parts.push("meta");
@@ -417,9 +420,9 @@ export function buildKeybindingRows(
   return rowsWithConflicts;
 }
 
-// Labels and queries can arrive decomposed (macOS input, pasted text), so "é" must match "e\u0301".
+// Queries often omit accents and labels can arrive decomposed, so "creer" and "cre\u0301er" match "Créer".
 function matchesSearchQuery(text: string, query: string): boolean {
-  return text.normalize("NFC").toLowerCase().includes(query.trim().normalize("NFC").toLowerCase());
+  return foldSearchText(text).includes(foldSearchText(query.trim()));
 }
 
 export function commandMatchesQuery(
@@ -517,6 +520,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
   "composer.sendAlternate": msg("Composer: Opposite Queue or Steer Action"),
   "composer.sendBackground": msg("Composer: Start in Background"),
   "composer.sendAndNewThread": msg("Composer: Send and Start New Thread"),
+  "composer.sendAndNextThread": msg("Composer: Send and Go to Next Thread"),
   "composer.dictation": msg("Composer: Start or Finish Dictation"),
   "thread.steerQueuedMessage": msg("Queue: Send First Queued Message"),
   "thread.editQueuedMessage": msg("Queue: Edit Last Queued Message"),
@@ -645,6 +649,8 @@ function recordedLayoutShortcutKey(
   event: Pick<KeyboardEvent, "key" | "code" | "shiftKey" | "altKey">,
   platform: string,
 ): string {
+  const letterKey = duplicateSymbolLetterKey(event, getKeyboardLayoutMap());
+  if (letterKey) return letterKey;
   const physicalKey = shortcutKeyFromEvent(event, platform);
   const layoutKey = event.key.toLowerCase();
   if (layoutKey.length !== 1 || (event.altKey && isMacPlatform(platform))) return physicalKey;

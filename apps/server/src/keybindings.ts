@@ -98,6 +98,12 @@ function isSameKeybindingRule(left: KeybindingRule, right: KeybindingRule): bool
   return keybindingRuleIdentity(left) === keybindingRuleIdentity(right);
 }
 
+function defaultKeybinding(command: KeybindingRule["command"], key: string): KeybindingRule {
+  const rule = DEFAULT_KEYBINDINGS.find((entry) => entry.command === command && entry.key === key);
+  if (!rule) throw new Error(`Missing default keybinding ${command} (${key})`);
+  return rule;
+}
+
 const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
   readonly id: string;
   readonly alongside: KeybindingRule;
@@ -105,16 +111,13 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
 }> = [
   {
     id: "composer.sendBackground:mod+enter",
-    alongside: {
-      key: "mod+alt+enter",
-      command: "composer.sendBackground",
-      when: "composerFocus && draftThreadRoute",
-    },
-    rule: {
-      key: "mod+enter",
-      command: "composer.sendBackground",
-      when: "composerFocus && draftThreadRoute",
-    },
+    alongside: defaultKeybinding("composer.sendBackground", "mod+alt+enter"),
+    rule: defaultKeybinding("composer.sendBackground", "mod+enter"),
+  },
+  {
+    id: "thread.steerQueuedMessage:ctrl+enter",
+    alongside: defaultKeybinding("thread.steerQueuedMessage", "mod+shift+enter"),
+    rule: defaultKeybinding("thread.steerQueuedMessage", "ctrl+enter"),
   },
 ];
 
@@ -126,7 +129,10 @@ function keybindingShortcutContext(
   const key = encodeResolvedRuleKey(parsed);
   if (!key) return null;
   const leader = "chord" in parsed ? encodeShortcut(parsed.chord[0]) : key;
-  return leader ? { key, leader, when: rule.when ?? "" } : null;
+  if (!leader) return null;
+  if (rule.when === undefined) return { key, leader, when: "" };
+  const whenAst = parseKeybindingWhenExpression(rule.when);
+  return { key, leader, when: whenAst ? encodeWhenAst(whenAst) : rule.when };
 }
 
 function hasSameShortcutContext(left: KeybindingRule, right: KeybindingRule): boolean {
@@ -771,9 +777,6 @@ const make = Effect.gen(function* () {
           // A saved rule overrides every inherited default for its command.
           let siblingDefaults: ReadonlyArray<KeybindingRule> = [];
           if (
-            (!replaceTarget ||
-              (replaceTarget.command === rule.command &&
-                DEFAULT_KEYBINDINGS.some((entry) => isSameKeybindingRule(entry, replaceTarget)))) &&
             !customConfig.some(({ rule: entry }) => entry?.command === rule.command) &&
             decodeResolvedKeybindingFromConfigExit(rule)._tag === "Success"
           ) {
