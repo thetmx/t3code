@@ -10,7 +10,7 @@ import { msg } from "gt-react";
 
 import { m } from "../i18n/messages";
 
-export const PROJECT_SCRIPT_KEYBINDING_INVALID_MESSAGE = msg("Invalid keybinding.");
+const PROJECT_SCRIPT_KEYBINDING_INVALID_MESSAGE = msg("Invalid keybinding.");
 
 const decodeKeybindingRule = Schema.decodeUnknownOption(KeybindingRuleSchema);
 
@@ -62,7 +62,7 @@ export function keybindingValueForCommand(
   if (command === null) return null;
   for (let index = keybindings.length - 1; index >= 0; index -= 1) {
     const binding = keybindings[index];
-    if (!binding || binding.command !== command) continue;
+    if (!binding || binding.command !== command || binding.whenAst) continue;
 
     return "shortcut" in binding
       ? shortcutInput(binding.shortcut)

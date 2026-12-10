@@ -11,7 +11,7 @@ import { formatShortTimestamp } from "../timestampFormat";
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "./CommandPalette.logic";
 import { CommandPaletteContent } from "./CommandPaletteContent";
 import { CommandPaletteResults } from "./CommandPaletteResults";
-import { requestCustomSnooze } from "./CustomSnoozeDialog";
+import { requestCustomSnooze } from "./customSnoozeDialogStore";
 import { resolveSnoozePresets } from "./Sidebar.snooze";
 import { CommandDialog, CommandDialogPopup } from "./ui/command";
 

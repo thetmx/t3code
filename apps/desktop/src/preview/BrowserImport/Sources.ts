@@ -575,7 +575,7 @@ const windowsLockIsHeld = Effect.fnUntraced(function* (lockPath: string) {
 type WindowsLockProbe = (path: string) => Effect.Effect<boolean, never, FileSystem.FileSystem>;
 
 /** Windows Chromium locks cookie databases without sharing instead of creating POSIX SingletonLock symlinks. */
-export const windowsChromiumCookiesAreHeld = Effect.fnUntraced(function* (
+const windowsChromiumCookiesAreHeld = Effect.fnUntraced(function* (
   definition: BrowserImportSourceDefinition,
   context: BrowserImportPathContext,
   lockIsHeld: WindowsLockProbe = windowsLockIsHeld,

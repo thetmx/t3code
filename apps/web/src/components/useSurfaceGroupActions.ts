@@ -9,6 +9,7 @@ import {
   type NewThreadTab,
   type PreviewSessionSnapshot,
   type ScopedThreadRef,
+  type ServerSettings,
 } from "@t3tools/contracts";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
@@ -35,8 +36,10 @@ import {
   selectActiveRightPanelSurface,
   selectThreadRightPanelState,
   useRightPanelStore,
+  withPullRequestUrlHost,
   type RightPanelSurface,
 } from "../rightPanelStore";
+import { readLoadedDeviceState } from "../state/device";
 import { readThreadShell, waitForThreadShellRemoval } from "../state/entities";
 import { previewEnvironment } from "../state/preview";
 import { terminalEnvironment } from "../state/terminal";
@@ -47,6 +50,7 @@ import { useStableCallback } from "../hooks/useStableCallback";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
 import { MAX_TERMINALS_PER_GROUP } from "../types";
 import { agentControlledBrowserCloseConfirmation } from "./ChatView.logic";
+import { needsDeviceSetup } from "./chat/useRightPanelActions";
 import type { threadPullRequestPanelTarget } from "./pullRequest/pullRequestDetail.logic";
 import { addBrowserSurface } from "./preview/addBrowserSurface";
 import { closePreviewSession } from "./preview/closePreviewSession";
@@ -78,7 +82,9 @@ interface SurfaceGroupInput {
   supportsPullRequests: boolean;
   pullRequestsSurfaceAvailable: boolean;
   pullRequestPanelTarget: ReturnType<typeof threadPullRequestPanelTarget>;
-  deviceSetupRequired: boolean;
+  subagentsSurfaceAvailable: boolean;
+  /** Read when a device is added, so the device state is not subscribed until it is used. */
+  serverSettings: ServerSettings | null;
   onRequestDeviceSetup: () => void;
 }
 
@@ -108,7 +114,8 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
     supportsPullRequests,
     pullRequestsSurfaceAvailable,
     pullRequestPanelTarget,
-    deviceSetupRequired,
+    subagentsSurfaceAvailable,
+    serverSettings,
     onRequestDeviceSetup,
   } = input;
   const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
@@ -164,15 +171,25 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
   };
   const addPullRequest = () => {
     if (!supportsPullRequests || groupRef === null || pullRequestPanelTarget === null) return;
-    useRightPanelStore.getState().openPullRequest(groupRef, pullRequestPanelTarget);
+    useRightPanelStore
+      .getState()
+      .openPullRequest(groupRef, withPullRequestUrlHost(pullRequestPanelTarget));
   };
   const addPullRequests = () => {
     if (!groupRef || !pullRequestsSurfaceAvailable) return;
     useRightPanelStore.getState().open(groupRef, "pull-requests");
   };
-  const addDevice = () => {
+  const addSubagents = () => {
+    if (!groupRef || !subagentsSurfaceAvailable) return;
+    useRightPanelStore.getState().open(groupRef, "subagents");
+  };
+  const keepFile = (relativePath: string) => {
     if (!groupRef) return;
-    if (deviceSetupRequired) {
+    useRightPanelStore.getState().keepFile(groupRef, relativePath);
+  };
+  const addDevice = () => {
+    if (!groupRef || !threadRef) return;
+    if (needsDeviceSetup(readLoadedDeviceState(threadRef.environmentId), serverSettings)) {
       onRequestDeviceSetup();
       return;
     }
@@ -504,6 +521,8 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
   const addFilesStable = useStableCallback(addFiles);
   const addPullRequestStable = useStableCallback(addPullRequest);
   const addPullRequestsStable = useStableCallback(addPullRequests);
+  const addSubagentsStable = useStableCallback(addSubagents);
+  const keepFileStable = useStableCallback(keepFile);
   const addDeviceStable = useStableCallback(addDevice);
   const addTerminalStable = useStableCallback(addTerminal);
   const seedTabsStable = useStableCallback(seedTabs);
@@ -525,6 +544,8 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
     addFiles: addFilesStable,
     addPullRequest: addPullRequestStable,
     addPullRequests: addPullRequestsStable,
+    addSubagents: addSubagentsStable,
+    keepFile: keepFileStable,
     addDevice: addDeviceStable,
     addTerminal: addTerminalStable,
     seedTabs: seedTabsStable,
