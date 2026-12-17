@@ -17678,10 +17678,6 @@
   "0437f14dc850d81d": ["Preferencia de carga de ", ["environment"]],
   "a49a651079f9664d": "Los nuevos hilos de los proyectos compartidos empiezan en la máquina con más CPU y memoria libres, ponderado por la preferencia de cada máquina.",
   "eee9cceb562f819c": "No se pudo cambiar este ajuste.",
-  "f3959eb3a2f8adfc": "Cursor Cloud",
-  "f29b45e1b4ff61cc": "Cursor Cloud es un entorno propio. Sus agentes se ejecutan en las máquinas virtuales de Cursor.",
-  "8fbc12b535f03e40": "Cursor Cloud se está ejecutando en este equipo, pero esta app no está conectada a él.",
-  "44ba8f601be73e88": "Añade un entorno cuyos agentes se ejecutan en las máquinas virtuales de Cursor. Se ejecuta junto al servidor de este equipo y usa tu inicio de sesión de Cursor.",
   "d05c902c7595fac6": "Ejecuta agentes en este equipo. Desactívalo para usar T3 Code solo con entornos remotos.",
   "6dae9abc78e31699": "Desactivado. Los agentes solo se ejecutan en entornos remotos.",
   "c876a52d35e9bda6": "Entorno local",
@@ -17714,6 +17710,7 @@
   "4b38d6d240fa28ea": "Argumentos, uno por línea",
   "6447d18e36447191": "Encabezados",
   "9cdd790f59a62a8e": "Variables de entorno",
+  "29931b73a6d41d0f": "Deja solo el nombre para conservar el valor guardado. Usa NOMBRE=valor para sustituirlo.",
   "c9ecf66bcd100d79": "Añadir encabezado",
   "68a76cecbc1e0b6d": "Añadir variable",
   "51084dc8b78ed141": [
@@ -18053,7 +18050,6 @@
   "dee7577532a78229": "Cambiar de cuenta",
   "8be9d7f3874364ef": "Reintentar inicio de sesión",
   "54696ff0d5fe1b8e": "Conectar",
-  "795f6b613f378165": "Quitar",
   "71aecae4e088c882": [
     "¿Cerrar sesión en ",
     ["provider"],
@@ -23269,5 +23265,21 @@
   "56a3cb02e961194c": "Aún no hay subagentes",
   "1108860eb12b1a2c": "Abrir los paneles de subagentes, pull requests y cambios de forma proactiva",
   "5343a6d5a58c9fee": "Abre primero los subagentes activos y las pull requests vinculadas. Si no hay, abre Cambios cuando se editan al menos 3 archivos o 50 líneas.",
-  "03f05e395eb0ecad": "proactivo abrir automáticamente subagentes agentes diff pull request pr panel derecho agente finalización"
+  "03f05e395eb0ecad": "proactivo abrir automáticamente subagentes agentes diff pull request pr panel derecho agente finalización",
+  "885f8919f43700d2": "Máquinas ACP",
+  "ff74d967c7b28ab1": "Añade un entorno cuyo agente es un comando ACP, para agentes que trabajan en otra máquina, como una plataforma de agentes en la nube. Se ejecuta junto al servidor de este ordenador.",
+  "30743025695ef1da": ["Ejecuta ", ["command"], " como un entorno propio."],
+  "efef742c55dd822b": [
+    "Ejecuta ",
+    ["command"],
+    " en este ordenador, pero esta app no está conectada a él."
+  ],
+  "1a2c1be01967db89": "Agentes en la nube",
+  "26d33933131fefa5": "Uno por línea",
+  "2525295e0b575c12": "Usa NOMBRE=valor en cada línea.",
+  "4e76905eddf203e6": "Añadir máquina ACP",
+  "63b6f03b7ade0211": "Editar máquina ACP",
+  "399fd4bef9e8d1e4": "Comando ACP",
+  "302b56c0b952bc10": "Un ejecutable de este ordenador que habla ACP por stdio.",
+  "5772a96c29d1b1e0": "Argumentos"
 }

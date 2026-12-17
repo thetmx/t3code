@@ -17582,10 +17582,6 @@
   "0437f14dc850d81d": ["Belastningsinställning för ", ["environment"]],
   "a49a651079f9664d": "Nya trådar i delade projekt startar på den dator som har mest ledig CPU och minne, viktat efter varje dators inställning.",
   "eee9cceb562f819c": "Det gick inte att ändra inställningen.",
-  "f3959eb3a2f8adfc": "Cursor Cloud",
-  "f29b45e1b4ff61cc": "Cursor Cloud är en egen miljö. Dess agenter körs på Cursors virtuella maskiner.",
-  "8fbc12b535f03e40": "Cursor Cloud körs på den här datorn, men den här appen är inte ansluten till den.",
-  "44ba8f601be73e88": "Lägg till en miljö vars agenter körs på Cursors virtuella maskiner. Den körs bredvid den här datorns server och använder din Cursor-inloggning.",
   "d05c902c7595fac6": "Kör agenter på den här datorn. Stäng av för att bara använda T3 Code med fjärrmiljöer.",
   "6dae9abc78e31699": "Avstängd. Agenter körs bara i fjärrmiljöer.",
   "c876a52d35e9bda6": "Lokal miljö",
@@ -17618,6 +17614,7 @@
   "4b38d6d240fa28ea": "Argument, ett per rad",
   "6447d18e36447191": "Rubriker",
   "9cdd790f59a62a8e": "Miljövariabler",
+  "29931b73a6d41d0f": "Lämna bara namnet för att behålla det sparade värdet. Skriv NAMN=värde för att ersätta det.",
   "c9ecf66bcd100d79": "Lägg till rubrik",
   "68a76cecbc1e0b6d": "Lägg till variabel",
   "51084dc8b78ed141": [
@@ -17957,7 +17954,6 @@
   "dee7577532a78229": "Byt konto",
   "8be9d7f3874364ef": "Försök logga in igen",
   "54696ff0d5fe1b8e": "Anslut",
-  "795f6b613f378165": "Ta bort",
   "71aecae4e088c882": [
     "Logga ut från ",
     ["provider"],
@@ -23110,5 +23106,21 @@
   "56a3cb02e961194c": "Inga subagenter ännu",
   "1108860eb12b1a2c": "Öppna panelerna för subagenter, pull requests och ändringar proaktivt",
   "5343a6d5a58c9fee": "Öppna aktiva subagenter och länkade pull requests först. Annars öppnas Ändringar för redigeringar av minst 3 filer eller 50 rader.",
-  "03f05e395eb0ecad": "proaktiv öppna automatiskt subagenter agenter diff pull request pr högerpanel agent slutförd"
+  "03f05e395eb0ecad": "proaktiv öppna automatiskt subagenter agenter diff pull request pr högerpanel agent slutförd",
+  "885f8919f43700d2": "ACP-maskiner",
+  "ff74d967c7b28ab1": "Lägg till en miljö vars agent är ett ACP-kommando, för agenter som arbetar på en annan maskin, till exempel en plattform för molnagenter. Den körs bredvid den här datorns server.",
+  "30743025695ef1da": ["Kör ", ["command"], " som en egen miljö."],
+  "efef742c55dd822b": [
+    "Kör ",
+    ["command"],
+    " på den här datorn, men appen är inte ansluten till den."
+  ],
+  "1a2c1be01967db89": "Molnagenter",
+  "26d33933131fefa5": "En per rad",
+  "2525295e0b575c12": "Använd NAMN=värde på varje rad.",
+  "4e76905eddf203e6": "Lägg till ACP-maskin",
+  "63b6f03b7ade0211": "Redigera ACP-maskin",
+  "399fd4bef9e8d1e4": "ACP-kommando",
+  "302b56c0b952bc10": "Ett program på den här datorn som talar ACP via stdio.",
+  "5772a96c29d1b1e0": "Argument"
 }

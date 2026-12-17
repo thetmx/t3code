@@ -343,7 +343,7 @@ import {
   withUsageLimitsCommands,
 } from "@t3tools/shared/usageLimits";
 import * as AgentSessionScanner from "./project/AgentSessionScanner.ts";
-import * as CursorCloudEnvironment from "./cursorCloud/CursorCloudEnvironment.ts";
+import * as AcpMachines from "./acpMachines/AcpMachines.ts";
 import * as AgentSessionImporter from "./project/AgentSessionImporter.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
 import { requestUrl } from "./requestUrl.ts";
@@ -2147,7 +2147,7 @@ export const layerWsRpc = (
       const lifecycleEvents = yield* ServerLifecycleEvents.ServerLifecycleEvents;
       const storageCleanup = yield* StorageCleanup.StorageCleanup;
       const databaseStorage = yield* DatabaseStorage.DatabaseStorage;
-      const cursorCloud = yield* CursorCloudEnvironment.CursorCloudEnvironment;
+      const acpMachines = yield* AcpMachines.AcpMachines;
       const serverSettings = yield* ServerSettings.ServerSettingsService;
       const hostEnvironment = yield* HostProcess.Environment;
       const secretResolver = yield* SecretResolver.SecretResolver;
@@ -3593,8 +3593,9 @@ export const layerWsRpc = (
         [WS_METHODS.serverGetStorageCleanupReport]: () => storageCleanup.reports,
         [WS_METHODS.serverGetDatabaseStorage]: () => databaseStorage.status,
         [WS_METHODS.serverReclaimDatabaseSpace]: () => databaseStorage.requestReclaim,
-        [WS_METHODS.cursorCloudRead]: () => cursorCloud.read,
-        [WS_METHODS.cursorCloudConfigure]: (input) => cursorCloud.configure(input),
+        [WS_METHODS.acpMachinesList]: () => acpMachines.list,
+        [WS_METHODS.acpMachinesUpsert]: (input) => acpMachines.upsert(input),
+        [WS_METHODS.acpMachinesRemove]: (input) => acpMachines.remove(input),
         [WS_METHODS.peerLinksList]: (_input) =>
           peerLinks.list.pipe(Effect.map((links) => ({ links }))),
         [WS_METHODS.peerLinksNames]: (_input) =>

@@ -17715,10 +17715,6 @@
   "0437f14dc850d81d": ["Preferência de carga de ", ["environment"]],
   "a49a651079f9664d": "Novas threads em projetos compartilhados começam na máquina com mais CPU e memória livres, ponderado pela preferência de cada máquina.",
   "eee9cceb562f819c": "Não foi possível alterar esta configuração.",
-  "f3959eb3a2f8adfc": "Cursor Cloud",
-  "f29b45e1b4ff61cc": "O Cursor Cloud é um ambiente próprio. Os agentes dele rodam nas VMs do Cursor.",
-  "8fbc12b535f03e40": "O Cursor Cloud está rodando neste computador, mas este app não está conectado a ele.",
-  "44ba8f601be73e88": "Adicione um ambiente cujos agentes rodam nas VMs do Cursor. Ele roda ao lado do servidor deste computador e usa seu login do Cursor.",
   "d05c902c7595fac6": "Executa agentes neste computador. Desative para usar o T3 Code só com ambientes remotos.",
   "6dae9abc78e31699": "Desativado. Os agentes só rodam em ambientes remotos.",
   "c876a52d35e9bda6": "Ambiente local",
@@ -17751,6 +17747,7 @@
   "4b38d6d240fa28ea": "Argumentos, um por linha",
   "6447d18e36447191": "Cabeçalhos",
   "9cdd790f59a62a8e": "Variáveis de ambiente",
+  "29931b73a6d41d0f": "Deixe apenas o nome para manter o valor salvo. Use NOME=valor para substituí-lo.",
   "c9ecf66bcd100d79": "Adicionar cabeçalho",
   "68a76cecbc1e0b6d": "Adicionar variável",
   "51084dc8b78ed141": [
@@ -18091,7 +18088,6 @@
   "dee7577532a78229": "Trocar de conta",
   "8be9d7f3874364ef": "Tentar entrar novamente",
   "54696ff0d5fe1b8e": "Conectar",
-  "795f6b613f378165": "Remover",
   "71aecae4e088c882": [
     "Sair de ",
     ["provider"],
@@ -23277,5 +23273,21 @@
   "56a3cb02e961194c": "Nenhum subagente ainda",
   "1108860eb12b1a2c": "Abrir os painéis de subagentes, pull requests e alterações proativamente",
   "5343a6d5a58c9fee": "Abre primeiro os subagentes ativos e os pull requests vinculados. Caso contrário, abre Alterações para edições em pelo menos 3 arquivos ou 50 linhas.",
-  "03f05e395eb0ecad": "proativo abrir automaticamente subagentes agentes diff pull request pr painel direito agente conclusão"
+  "03f05e395eb0ecad": "proativo abrir automaticamente subagentes agentes diff pull request pr painel direito agente conclusão",
+  "885f8919f43700d2": "Máquinas ACP",
+  "ff74d967c7b28ab1": "Adicione um ambiente cujo agente é um comando ACP, para agentes que trabalham em outra máquina, como uma plataforma de agentes na nuvem. Ele roda ao lado do servidor deste computador.",
+  "30743025695ef1da": ["Executa ", ["command"], " como um ambiente próprio."],
+  "efef742c55dd822b": [
+    "Executa ",
+    ["command"],
+    " neste computador, mas este app não está conectado a ele."
+  ],
+  "1a2c1be01967db89": "Agentes na nuvem",
+  "26d33933131fefa5": "Um por linha",
+  "2525295e0b575c12": "Use NOME=valor em cada linha.",
+  "4e76905eddf203e6": "Adicionar máquina ACP",
+  "63b6f03b7ade0211": "Editar máquina ACP",
+  "399fd4bef9e8d1e4": "Comando ACP",
+  "302b56c0b952bc10": "Um executável neste computador que fala ACP via stdio.",
+  "5772a96c29d1b1e0": "Argumentos"
 }

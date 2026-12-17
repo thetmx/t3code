@@ -175,7 +175,7 @@ import * as ProviderInstallationGate from "../src/provider/ProviderInstallationG
 import * as ProviderInstanceRegistry from "../src/provider/ProviderInstanceRegistry.ts";
 import * as ProviderMaintenanceRunner from "../src/provider/providerMaintenanceRunner.ts";
 import * as ProviderRegistry from "../src/provider/ProviderRegistry.ts";
-import * as CursorCloudEnvironment from "../src/cursorCloud/CursorCloudEnvironment.ts";
+import * as AcpMachines from "../src/acpMachines/AcpMachines.ts";
 import * as WorktreeManager from "../src/git/WorktreeManager.ts";
 import * as PortSpaces from "../src/portSpace/PortSpaces.ts";
 import * as PullRequestHttp from "../src/pullRequest/http.ts";
@@ -1417,7 +1417,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(PortSpaces.PortSpaces)({
           wrapSpawn: (_threadId, input) => ({ command: input.command, args: input.args, env: {} }),
         }),
-        Layer.mock(CursorCloudEnvironment.CursorCloudEnvironment)({}),
+        Layer.mock(AcpMachines.AcpMachines)({}),
         Layer.mock(ThreadWorkspaceService.ThreadWorkspaceService)({}),
         Layer.mock(VcsProcess.VcsProcess)({
           run: (input) =>

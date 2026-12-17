@@ -516,11 +516,12 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import {
-  CursorCloudEnvironmentConfigureInput,
-  CursorCloudEnvironmentConfigureResult,
-  CursorCloudEnvironmentError,
-  CursorCloudEnvironmentState,
-} from "./cursorCloud.ts";
+  AcpMachineConfig,
+  AcpMachineError,
+  AcpMachineList,
+  AcpMachineRemoveInput,
+  AcpMachineUpsertResult,
+} from "./acpMachines.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
 
 export const WS_METHODS = {
@@ -645,8 +646,9 @@ export const WS_METHODS = {
   serverGetStorageCleanupReport: "server.getStorageCleanupReport",
   serverGetDatabaseStorage: "server.getDatabaseStorage",
   serverReclaimDatabaseSpace: "server.reclaimDatabaseSpace",
-  cursorCloudRead: "cursorCloud.read",
-  cursorCloudConfigure: "cursorCloud.configure",
+  acpMachinesList: "acpMachines.list",
+  acpMachinesUpsert: "acpMachines.upsert",
+  acpMachinesRemove: "acpMachines.remove",
   peerLinksList: "peerLinks.list",
   peerLinksNames: "peerLinks.names",
   threadHandoffOptions: "threadHandoff.options",
@@ -1099,16 +1101,21 @@ const WsServerReclaimDatabaseSpaceRpc = Rpc.make(WS_METHODS.serverReclaimDatabas
   error: Schema.Union([DatabaseReclaimError, EnvironmentAuthorizationError]),
 });
 
-const WsCursorCloudReadRpc = Rpc.make(WS_METHODS.cursorCloudRead, {
+const WsAcpMachinesListRpc = Rpc.make(WS_METHODS.acpMachinesList, {
   payload: Schema.Struct({}),
-  success: CursorCloudEnvironmentState,
-  error: EnvironmentAuthorizationError,
+  success: AcpMachineList,
+  error: Schema.Union([AcpMachineError, EnvironmentAuthorizationError]),
 });
 
-const WsCursorCloudConfigureRpc = Rpc.make(WS_METHODS.cursorCloudConfigure, {
-  payload: CursorCloudEnvironmentConfigureInput,
-  success: CursorCloudEnvironmentConfigureResult,
-  error: Schema.Union([CursorCloudEnvironmentError, EnvironmentAuthorizationError]),
+const WsAcpMachinesUpsertRpc = Rpc.make(WS_METHODS.acpMachinesUpsert, {
+  payload: AcpMachineConfig,
+  success: AcpMachineUpsertResult,
+  error: Schema.Union([AcpMachineError, EnvironmentAuthorizationError]),
+});
+
+const WsAcpMachinesRemoveRpc = Rpc.make(WS_METHODS.acpMachinesRemove, {
+  payload: AcpMachineRemoveInput,
+  error: Schema.Union([AcpMachineError, EnvironmentAuthorizationError]),
 });
 
 const WsPeerLinksListRpc = Rpc.make(WS_METHODS.peerLinksList, {
@@ -2780,8 +2787,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetDatabaseStorageRpc,
   WsServerGetSettingsRpc,
   WsServerReclaimDatabaseSpaceRpc,
-  WsCursorCloudReadRpc,
-  WsCursorCloudConfigureRpc,
+  WsAcpMachinesListRpc,
+  WsAcpMachinesUpsertRpc,
+  WsAcpMachinesRemoveRpc,
   WsServerUpdateSettingsRpc,
   WsPeerLinksListRpc,
   WsPeerLinksNamesRpc,

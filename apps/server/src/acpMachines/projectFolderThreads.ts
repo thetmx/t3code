@@ -1,8 +1,8 @@
 /**
- * An environment whose agents work on another machine, such as Cursor Cloud, runs every new
+ * An environment whose agents work on another machine, such as an ACP machine, runs every new
  * thread in its project folder: a worktree per thread would only cost disk.
  *
- * @module cursorCloud/projectFolderThreads
+ * @module acpMachines/projectFolderThreads
  */
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";

@@ -17768,10 +17768,6 @@
   "0437f14dc850d81d": ["Préférence de charge de ", ["environment"]],
   "a49a651079f9664d": "Les nouveaux fils des projets partagés démarrent sur la machine qui a le plus de CPU et de mémoire libres, pondéré par la préférence de chaque machine.",
   "eee9cceb562f819c": "Impossible de modifier ce paramètre.",
-  "f3959eb3a2f8adfc": "Cursor Cloud",
-  "f29b45e1b4ff61cc": "Cursor Cloud est un environnement à part entière. Ses agents s’exécutent sur les machines virtuelles de Cursor.",
-  "8fbc12b535f03e40": "Cursor Cloud s’exécute sur cet ordinateur, mais cette app n’y est pas connectée.",
-  "44ba8f601be73e88": "Ajoutez un environnement dont les agents s’exécutent sur les machines virtuelles de Cursor. Il fonctionne à côté du serveur de cet ordinateur et utilise votre connexion Cursor.",
   "d05c902c7595fac6": "Exécute des agents sur cet ordinateur. Désactivez l’option pour utiliser T3 Code uniquement avec des environnements distants.",
   "6dae9abc78e31699": "Désactivé. Les agents ne s’exécutent que dans des environnements distants.",
   "c876a52d35e9bda6": "Environnement local",
@@ -17804,6 +17800,7 @@
   "4b38d6d240fa28ea": "Arguments, un par ligne",
   "6447d18e36447191": "En-têtes",
   "9cdd790f59a62a8e": "Variables d’environnement",
+  "29931b73a6d41d0f": "Laissez uniquement le nom pour conserver la valeur enregistrée. Utilisez NOM=valeur pour la remplacer.",
   "c9ecf66bcd100d79": "Ajouter un en-tête",
   "68a76cecbc1e0b6d": "Ajouter une variable",
   "51084dc8b78ed141": [
@@ -18143,7 +18140,6 @@
   "dee7577532a78229": "Changer de compte",
   "8be9d7f3874364ef": "Réessayer la connexion",
   "54696ff0d5fe1b8e": "Se connecter",
-  "795f6b613f378165": "Retirer",
   "71aecae4e088c882": [
     "Se déconnecter de ",
     ["provider"],
@@ -23376,5 +23372,21 @@
   "56a3cb02e961194c": "Aucun sous-agent pour le moment",
   "1108860eb12b1a2c": "Ouvrir proactivement les panneaux des sous-agents, des pull requests et des modifications",
   "5343a6d5a58c9fee": "Ouvre d’abord les sous-agents actifs et les pull requests associées. Sinon, ouvre Modifications pour des changements touchant au moins 3 fichiers ou 50 lignes.",
-  "03f05e395eb0ecad": "proactif ouvrir automatiquement sous-agents agents diff pull request pr panneau de droite agent fin"
+  "03f05e395eb0ecad": "proactif ouvrir automatiquement sous-agents agents diff pull request pr panneau de droite agent fin",
+  "885f8919f43700d2": "Machines ACP",
+  "ff74d967c7b28ab1": "Ajoutez un environnement dont l’agent est une commande ACP, pour les agents qui travaillent sur une autre machine, comme une plateforme d’agents cloud. Il tourne à côté du serveur de cet ordinateur.",
+  "30743025695ef1da": ["Exécute ", ["command"], " comme un environnement à part entière."],
+  "efef742c55dd822b": [
+    "Exécute ",
+    ["command"],
+    " sur cet ordinateur, mais cette app n’y est pas connectée."
+  ],
+  "1a2c1be01967db89": "Agents cloud",
+  "26d33933131fefa5": "Un par ligne",
+  "2525295e0b575c12": "Utilisez NOM=valeur sur chaque ligne.",
+  "4e76905eddf203e6": "Ajouter une machine ACP",
+  "63b6f03b7ade0211": "Modifier la machine ACP",
+  "399fd4bef9e8d1e4": "Commande ACP",
+  "302b56c0b952bc10": "Un exécutable de cet ordinateur qui parle ACP via stdio.",
+  "5772a96c29d1b1e0": "Arguments"
 }

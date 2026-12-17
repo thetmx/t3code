@@ -81,5 +81,5 @@ export * from "./agentFeedback.ts";
 export * from "./secretReference.ts";
 export * from "./settingsSecretValue.ts";
 export * from "./clientRpcPermissions.ts";
-export * from "./cursorCloud.ts";
+export * from "./acpMachines.ts";
 export * from "./readAloud.ts";
