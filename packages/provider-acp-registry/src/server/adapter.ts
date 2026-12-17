@@ -268,13 +268,28 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
     copilotRouting !== undefined || prefersHttpMcpTransport(options.settings);
   const flavor: AcpAdapterV2Flavor = {
     driver: ACP_REGISTRY_PROVIDER,
-    // Cancelling a Copilot prompt also kills the background agents it started.
-    capabilities: isCopilot
-      ? {
-          ...AcpProviderCapabilitiesV2,
-          turns: { ...AcpProviderCapabilitiesV2.turns, supportsSteeringByInterruptRestart: false },
-        }
-      : AcpProviderCapabilitiesV2,
+    capabilities: {
+      ...AcpProviderCapabilitiesV2,
+      // Cancelling a Copilot prompt also kills the background agents it started.
+      ...(isCopilot
+        ? {
+            turns: {
+              ...AcpProviderCapabilitiesV2.turns,
+              supportsSteeringByInterruptRestart: false,
+            },
+          }
+        : {}),
+      // A remote agent's edits are not in this machine's folders, so restoring them undoes nothing.
+      ...(options.settings.remote
+        ? {
+            threads: { ...AcpProviderCapabilitiesV2.threads, canRollbackThread: false },
+            checkpointing: {
+              ...AcpProviderCapabilitiesV2.checkpointing,
+              appCanCheckpointFilesystem: false,
+            },
+          }
+        : {}),
+    },
     customModels: readCustomModelEntries(options.settings.customModels).map((entry) => entry.slug),
     compactViaAdvertisedCommand: true,
     ...(isAntigravityCli
@@ -439,7 +454,7 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
       ? {}
       : { continuationRequests: options.continuationRequests }),
     // Devin runs commands through client terminals and has no ask mode over ACP to fall back on.
-    ...(isDevin
+    ...(isDevin && !options.settings.remote
       ? {
           clientTerminals: {
             environment: options.environment,

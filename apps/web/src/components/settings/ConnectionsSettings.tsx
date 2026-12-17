@@ -47,7 +47,7 @@ import { useAccessEnvironment } from "./useAccessEnvironment";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { ManagedByOrganization } from "../ManagedPolicy";
 import { LocalEnvironmentSetting } from "./LocalEnvironmentSetting";
-import { CursorCloudEnvironmentSetting } from "./CursorCloudEnvironmentSetting";
+import { AcpMachinesSettings } from "./AcpMachinesSettings";
 import { useSearchableSetting } from "./settingsSearch";
 import { ConnectDeviceApprovalSettings } from "./ConnectDeviceApprovalSettings";
 import { EnvironmentIconMenu } from "./EnvironmentIconPicker";
@@ -1853,7 +1853,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
         <SettingsSection id="this-app" title={gt`This app`}>
           <LocalEnvironmentSetting />
           {primaryEnvironmentId !== null ? (
-            <CursorCloudEnvironmentSetting hostEnvironmentId={primaryEnvironmentId} />
+            <AcpMachinesSettings hostEnvironmentId={primaryEnvironmentId} />
           ) : null}
         </SettingsSection>
       ) : null}

@@ -72,9 +72,11 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.serverGetConfig]: AuthOrchestrationReadScope,
   [WS_METHODS.serverGetNpmRelease]: AuthOrchestrationReadScope,
   [WS_METHODS.serverRefreshProviders]: AuthOrchestrationReadScope,
-  [WS_METHODS.cursorCloudRead]: AuthOrchestrationReadScope,
+  // Machines carry their agent's command and environment variables.
+  [WS_METHODS.acpMachinesList]: AuthEnvironmentMaintainScope,
   // Starts or stops a second server on this machine.
-  [WS_METHODS.cursorCloudConfigure]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.acpMachinesUpsert]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.acpMachinesRemove]: AuthEnvironmentMaintainScope,
   [WS_METHODS.serverUpdateProvider]: AuthProvidersManageScope,
   [WS_METHODS.providerAuthStart]: AuthProvidersManageScope,
   [WS_METHODS.providerConsumeResetCredit]: AuthProvidersManageScope,

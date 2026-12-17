@@ -43,3 +43,11 @@ File reads and searches never wait for approval. Devin runs commands in T3 Code 
 ## Checkpoints
 
 Checkpoint rollback restores workspace files as usual. Because ACP agents cannot rewind their own conversation, the next turn starts a fresh session with the kept conversation history.
+
+## ACP machines
+
+An ACP machine is an environment whose only agent is an ACP command, for agents that work on another machine, such as a cloud agent platform you reach through your own ACP wrapper.
+
+- **Add one**: In the desktop app, open **Settings → Environments** and choose **Add** next to **ACP machines**. Enter a name, the command, its arguments, and any environment variables. T3 Code runs a second server for it beside this computer's server and connects to it, and it appears beside your other environments. **Connect** pairs this app with it again; **Remove** stops it and keeps its threads for when you add one with the same name again.
+- **Threads**: Run in the project folder rather than a worktree each, because the agent's work happens elsewhere. The agent receives the project folder as its working directory and T3 Code's MCP tools as usual, so a wrapper can, for example, link the pull request its agent opens with `link_pull_request`.
+- **Limits**: Checkpoint rollback and **Edit from here** are unavailable, and T3 Code does not offer the agent its terminals. The diff panel shows only changes in the local project folder. Titles, commit messages, and PR descriptions use the default text instead of the agent. Other devices cannot reach the machine's server directly.

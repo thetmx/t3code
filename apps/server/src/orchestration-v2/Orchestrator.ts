@@ -91,7 +91,7 @@ import {
   managedRuntimeModeCeilingMessage,
 } from "@t3tools/contracts";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
-import * as ProjectFolderThreads from "../cursorCloud/projectFolderThreads.ts";
+import * as ProjectFolderThreads from "../acpMachines/projectFolderThreads.ts";
 import { threadToolOverridesEqual } from "@t3tools/shared/agentTools";
 import { modelSelectionsEqual } from "@t3tools/shared/model";
 import { expandAssistantCitationsForProvider } from "@t3tools/shared/assistantCitations";

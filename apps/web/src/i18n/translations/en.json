@@ -17470,10 +17470,6 @@
   "0437f14dc850d81d": [["environment"], " load preference"],
   "a49a651079f9664d": "New threads in shared projects start on the machine with the most free CPU and memory, weighted by each machine's preference.",
   "eee9cceb562f819c": "Couldn't change this setting.",
-  "f3959eb3a2f8adfc": "Cursor Cloud",
-  "f29b45e1b4ff61cc": "Cursor Cloud is an environment of its own. Its agents run on Cursor's VMs.",
-  "8fbc12b535f03e40": "Cursor Cloud is running on this computer but this app isn't connected to it.",
-  "44ba8f601be73e88": "Add an environment whose agents run on Cursor's VMs. It runs beside this computer's server and uses your Cursor sign-in.",
   "d05c902c7595fac6": "Run agents on this computer. Turn off to use T3 Code only with remote environments.",
   "6dae9abc78e31699": "Turned off. Agents only run in remote environments.",
   "c876a52d35e9bda6": "Local environment",
@@ -17840,7 +17836,6 @@
   "dee7577532a78229": "Change account",
   "8be9d7f3874364ef": "Retry sign-in",
   "54696ff0d5fe1b8e": "Connect",
-  "795f6b613f378165": "Remove",
   "71aecae4e088c882": [
     "Sign out of ",
     ["provider"],
@@ -22975,5 +22970,21 @@
   "56a3cb02e961194c": "No subagents yet",
   "1108860eb12b1a2c": "Open subagents, pull requests, and changes panels proactively",
   "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
-  "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion"
+  "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion",
+  "885f8919f43700d2": "ACP machines",
+  "ff74d967c7b28ab1": "Add an environment whose agent is an ACP command, for agents that work on another machine such as a cloud agent platform. It runs beside this computer's server.",
+  "30743025695ef1da": ["Runs ", ["command"], " as an environment of its own."],
+  "efef742c55dd822b": [
+    "Runs ",
+    ["command"],
+    " on this computer, but this app isn't connected to it."
+  ],
+  "1a2c1be01967db89": "Cloud agents",
+  "26d33933131fefa5": "One per line",
+  "2525295e0b575c12": "Use NAME=value on each line.",
+  "4e76905eddf203e6": "Add ACP machine",
+  "63b6f03b7ade0211": "Edit ACP machine",
+  "399fd4bef9e8d1e4": "ACP command",
+  "302b56c0b952bc10": "An executable on this computer that speaks ACP over stdio.",
+  "5772a96c29d1b1e0": "Arguments"
 }
