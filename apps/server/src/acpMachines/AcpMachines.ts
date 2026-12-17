@@ -57,6 +57,7 @@ const StoredMachines = Schema.fromJsonString(
   ),
 );
 type StoredMachine = (typeof StoredMachines.Type)[number];
+type MachineConfig = Omit<StoredMachine, "port">;
 const SettingsJson = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown));
 const decodeStoredMachines = Schema.decodeEffect(StoredMachines);
 const encodeStoredMachines = Schema.encodeEffect(StoredMachines);
@@ -71,7 +72,7 @@ const decodeDescriptorResponse = HttpClientResponse.schemaBodyJson(
 export function acpMachineSettings(
   settings: Readonly<Record<string, unknown>>,
   configured: ProviderInstanceConfigMap,
-  machine: AcpMachineConfig,
+  machine: MachineConfig,
   host: Pick<ServerSettingsType, "worktreeReuse" | "storageCleanup">,
 ) {
   const instances = { ...configured };
@@ -89,7 +90,7 @@ export function acpMachineSettings(
     environment: Object.entries(machine.env).map(([name, value]) => ({
       name,
       value,
-      sensitive: false,
+      sensitive: true,
     })),
     config: {
       ...(typeof current?.config === "object" ? current.config : {}),
@@ -267,18 +268,17 @@ const make = Effect.gen(function* () {
       return running === undefined ? Effect.void : Fiber.interrupt(running);
     });
 
-  const seedSettings = Effect.fn("AcpMachines.seedSettings")(function* (machine: AcpMachineConfig) {
+  const seedSettings = Effect.fn("AcpMachines.seedSettings")(function* (machine: MachineConfig) {
     const paths = yield* machinePaths(machine.id);
     const settings = (yield* fileSystem.exists(paths.settingsPath))
       ? yield* decodeSettings(yield* fileSystem.readFileString(paths.settingsPath))
       : {};
     const instances = yield* decodeInstances(settings.providerInstances ?? {});
     const host = yield* serverSettings.getSettings;
-    yield* fileSystem.makeDirectory(paths.stateDir, { recursive: true });
-    yield* fileSystem.writeFileString(
-      paths.settingsPath,
-      yield* encodeSettings(acpMachineSettings(settings, instances, machine, host)),
-    );
+    yield* writeFileStringAtomically({
+      filePath: paths.settingsPath,
+      contents: yield* encodeSettings(acpMachineSettings(settings, instances, machine, host)),
+    });
   });
 
   const mintPairingLink = (machine: StoredMachine) =>
@@ -304,9 +304,13 @@ const make = Effect.gen(function* () {
   return AcpMachines.of({
     list: readStored.pipe(
       Effect.flatMap((machines) =>
-        Effect.forEach(machines, ({ port: _port, ...machine }) =>
+        Effect.forEach(machines, ({ port: _port, env, ...machine }) =>
           readEnvironmentId(machine.id).pipe(
-            Effect.map((environmentId) => ({ ...machine, environmentId })),
+            Effect.map((environmentId) => ({
+              ...machine,
+              env: Object.fromEntries(Object.keys(env).map((name) => [name, null])),
+              environmentId,
+            })),
           ),
         ),
       ),
@@ -316,16 +320,29 @@ const make = Effect.gen(function* () {
       const machine = yield* writes.withPermits(1)(
         Effect.gen(function* () {
           const stored = yield* readStored;
-          yield* seedSettings(input).pipe(
+          const existing = stored.find((machine) => machine.id === input.id);
+          const env: Record<string, string> = Object.create(null);
+          for (const [name, value] of Object.entries(input.env)) {
+            const resolved =
+              value ??
+              (existing && Object.hasOwn(existing.env, name) ? existing.env[name] : undefined);
+            if (resolved === undefined) {
+              return yield* new AcpMachineError({
+                detail: "A saved environment variable is missing.",
+              });
+            }
+            env[name] = resolved;
+          }
+          const config = { ...input, env };
+          yield* seedSettings(config).pipe(
             Effect.catch(failWith(`Could not set up ${input.label}'s settings.`)),
           );
-          const existing = stored.find((machine) => machine.id === input.id);
           const port =
             existing?.port ??
             (yield* net
               .reserveLoopbackPort()
               .pipe(Effect.catch(failWith(`Could not find a free port for ${input.label}.`))));
-          const saved = { ...input, port };
+          const saved = { ...config, port };
           yield* writeStored([
             ...stored.filter((existing) => existing.id !== input.id),
             saved,

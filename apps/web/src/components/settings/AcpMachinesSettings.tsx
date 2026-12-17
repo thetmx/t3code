@@ -208,11 +208,6 @@ function AcpMachineRow({
 
 const ENV_LINE = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/;
 
-// Lines are kept verbatim: whitespace can be part of an argument or a value.
-function parseLines(text: string) {
-  return text.split("\n").filter((line) => line.length > 0);
-}
-
 // Named after its label, so adding a removed machine again under that name brings its threads back.
 function machineIdFor(label: string, taken: ReadonlyArray<string>) {
   const slug =
@@ -243,17 +238,15 @@ function AcpMachineForm({
   const saveAndConnect = useSaveAndConnect(hostEnvironmentId);
   const [label, setLabel] = useState(machine?.label ?? "");
   const [command, setCommand] = useState(machine?.command ?? "");
-  const [args, setArgs] = useState(machine?.args.join("\n") ?? "");
-  const [env, setEnv] = useState(
-    Object.entries(machine?.env ?? {})
-      .map(([name, value]) => `${name}=${value}`)
-      .join("\n"),
-  );
+  const [args, setArgs] = useState(machine?.args ?? []);
+  const [env, setEnv] = useState(Object.keys(machine?.env ?? {}).join("\n"));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const envLines = parseLines(env).filter((line) => line.trim().length > 0);
-  const badEnvLine = envLines.find((line) => !ENV_LINE.test(line));
+  const envLines = env.split("\n").filter((line) => line.trim().length > 0);
+  const badEnvLine = envLines.find(
+    (line) => !ENV_LINE.test(line) && !Object.hasOwn(machine?.env ?? {}, line),
+  );
   const canSave =
     !saving && label.trim().length > 0 && command.trim().length > 0 && badEnvLine === undefined;
 
@@ -266,11 +259,11 @@ function AcpMachineForm({
         id: machine?.id ?? machineIdFor(label.trim(), takenIds),
         label: label.trim(),
         command: command.trim(),
-        args: parseLines(args),
+        args,
         env: Object.fromEntries(
-          envLines.flatMap((line) => {
+          envLines.map((line) => {
             const match = ENV_LINE.exec(line);
-            return match === null ? [] : [[match[1]!, match[2]!]];
+            return match === null ? [line, null] : [match[1]!, match[2]!];
           }),
         ),
       },
@@ -330,8 +323,10 @@ function AcpMachineForm({
             </Label>
             <Textarea
               id="acp-machine-args"
-              value={args}
-              onChange={(event) => setArgs(event.target.value)}
+              value={args.join("\n")}
+              onChange={(event) =>
+                setArgs(event.target.value === "" ? [] : event.target.value.split("\n"))
+              }
               placeholder={gt`One per line`}
               rows={2}
               disabled={saving}
@@ -350,6 +345,11 @@ function AcpMachineForm({
               rows={2}
               disabled={saving}
             />
+            {machine && Object.keys(machine.env).length > 0 ? (
+              <p className="text-sm text-muted-foreground">
+                <T>Leave a name alone to keep its saved value. Use NAME=value to replace it.</T>
+              </p>
+            ) : null}
             {badEnvLine === undefined ? null : (
               <p className="text-sm text-destructive">{gt`Use NAME=value on each line.`}</p>
             )}

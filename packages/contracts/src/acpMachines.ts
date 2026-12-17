@@ -13,7 +13,8 @@ export const AcpMachineConfig = Schema.Struct({
   label: TrimmedNonEmptyString,
   command: TrimmedNonEmptyString,
   args: Schema.Array(Schema.String),
-  env: Schema.Record(ProviderInstanceEnvironmentVariableName, Schema.String),
+  // A listed variable has no value on the wire. Sending null keeps its saved value.
+  env: Schema.Record(ProviderInstanceEnvironmentVariableName, Schema.NullOr(Schema.String)),
 });
 export type AcpMachineConfig = typeof AcpMachineConfig.Type;
 

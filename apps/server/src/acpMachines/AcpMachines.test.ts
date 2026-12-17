@@ -37,7 +37,7 @@ describe("acpMachineSettings", () => {
           driver: "acpRegistry",
           displayName: "Cloud agents",
           enabled: true,
-          environment: [{ name: "CLOUD_PROFILE", value: "work", sensitive: false }],
+          environment: [{ name: "CLOUD_PROFILE", value: "work", sensitive: true }],
           config: {
             customModels: ["x"],
             source: "local",

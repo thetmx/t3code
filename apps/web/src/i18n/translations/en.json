@@ -17502,6 +17502,7 @@
   "4b38d6d240fa28ea": "Arguments, one per line",
   "6447d18e36447191": "Headers",
   "9cdd790f59a62a8e": "Environment variables",
+  "29931b73a6d41d0f": "Leave a name alone to keep its saved value. Use NAME=value to replace it.",
   "c9ecf66bcd100d79": "Add header",
   "68a76cecbc1e0b6d": "Add variable",
   "51084dc8b78ed141": [
