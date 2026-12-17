@@ -32,7 +32,7 @@ import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import * as ThreadManagement from "./orchestration-v2/ThreadManagementService.ts";
 import * as WorktreeManager from "./git/WorktreeManager.ts";
 import * as WorktreePool from "./git/WorktreePool.ts";
-import { CodexProviderCapabilitiesV2 } from "./orchestration-v2/Adapters/CodexAdapterV2.ts";
+import { CodexProviderCapabilities } from "./orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import * as ProjectionStore from "./orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
@@ -118,7 +118,7 @@ const sweepWorktree = (options: {
         status: "ready",
         cwd: worktree,
         model: null,
-        capabilities: CodexProviderCapabilitiesV2,
+        capabilities: CodexProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: null,

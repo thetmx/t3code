@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Build bootstrap reads optional root env files before an Effect runtime exists.
+// oxlint-disable effecttsgo/node-builtin-import -- Build bootstrap reads optional root env files before an Effect runtime exists.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
@@ -113,7 +113,7 @@ const CONNECT_CONFIG_NAME = /^(?:T3CODE_|VITE_T3CODE_|VITE_|EXPO_PUBLIC_)(?:RELA
 
 const TRUE_VALUES = ["true", "yes", "on", "1", "y"];
 const BOOLEAN_VALUES = [...TRUE_VALUES, "false", "no", "off", "0", "n"];
-const BOOLEAN_FLAGS = ["secret_providers", "tanstack_source", "connect", "browser_cookie_import"];
+const BOOLEAN_FLAGS = ["secret_providers", "home_widgets", "connect", "browser_cookie_import"];
 
 /**
  * Mirrors `T3CODE_FEATURE_FLAGS` in `@t3tools/shared/FeatureFlags`: a bare name is true, a later

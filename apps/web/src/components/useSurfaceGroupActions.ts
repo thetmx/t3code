@@ -21,16 +21,16 @@ import { useClosedViewStore } from "../closedViewStore";
 
 import { isBrowserSettingsReadError } from "../browser/openFileInPreview";
 import { useDiffPanelStore } from "../diffPanelStore";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { m } from "../i18n/messages";
+import { useOwnerWindow } from "../lib/ownerWindow";
 import { confirmTerminalClose } from "../lib/terminalCloseConfirm";
 import { readLocalApi } from "../localApi";
 import { requestWorkspaceFocus } from "../lib/workspaceFocus";
 import {
   isPreviewSupportedInRuntime,
+  readThreadPreviewState,
   setActivePreviewTab,
-  type DesktopPreviewOverlay,
 } from "../previewStateStore";
 import {
   selectActiveRightPanelSurface,
@@ -72,8 +72,6 @@ interface SurfaceGroupInput {
   allocatableTerminalIds: readonly string[];
   terminalLabelsById: ReadonlyMap<string, string>;
   requestTerminalFocus: () => void;
-  previewSessions: Readonly<Record<string, PreviewSessionSnapshot>>;
-  previewDesktopByTabId: Readonly<Record<string, DesktopPreviewOverlay>>;
   /** The thread has a diff to show: a Git folder, or turns that changed tracked repositories. */
   diffAvailable: boolean;
   /** Whether a diff is already showing, so activating one only announces the first. */
@@ -106,8 +104,6 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
     allocatableTerminalIds,
     terminalLabelsById,
     requestTerminalFocus,
-    previewSessions,
-    previewDesktopByTabId,
     diffAvailable,
     diffOpen,
     onDiffPanelOpen,
@@ -118,6 +114,9 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
     serverSettings,
     onRequestDeviceSetup,
   } = input;
+  const m = useMessages();
+  // The window showing this group, whose dialogs and focus these actions use.
+  const view = useOwnerWindow();
   const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
   const closePreview = useAtomCommand(previewEnvironment.close, "preview close");
   const openTerminal = useAtomCommand(terminalEnvironment.open, "terminal open");
@@ -155,13 +154,13 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
     void openBrowserTab(profileId);
   };
   const duplicateBrowser = (surface: RightPanelSurface) => {
-    if (surface.kind !== "preview" || !surface.resourceId) return;
-    const snapshot = previewSessions[surface.resourceId];
+    if (!threadRef || surface.kind !== "preview" || !surface.resourceId) return;
+    const snapshot = readThreadPreviewState(threadRef).sessions[surface.resourceId];
     if (snapshot) void openBrowserTab(undefined, snapshot);
   };
   const addDiff = () => {
     if (!groupRef || !threadRef || !diffAvailable) return;
-    useDiffPanelStore.getState().selectGitScope(threadRef, "branch");
+    useDiffPanelStore.getState().selectDefaultScope(threadRef);
     useRightPanelStore.getState().open(groupRef, "diff");
     onDiffPanelOpen?.();
   };
@@ -300,7 +299,7 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
   };
   const requestCloseTerminal = (terminalId: string) => {
     const label = terminalLabelsById.get(terminalId) ?? getTerminalLabel(terminalId, m);
-    void confirmTerminalClose([label]).then((confirmed) => {
+    void confirmTerminalClose([label], view).then((confirmed) => {
       if (confirmed) closeTerminal(terminalId);
     });
   };
@@ -326,6 +325,7 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
               selector: `[data-side-chat-pane="${CSS.escape(surface.threadId)}"] [data-workspace-area="composer"] [contenteditable="true"]`,
             }
           : { area: "panel" },
+        view.document,
       );
     }
     if (surface.kind === "diff" && !diffOpen) {
@@ -335,6 +335,7 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
 
   const cleanupSurfaces = (closing: readonly RightPanelSurface[]) => {
     if (!threadRef) return;
+    const previewSessions = readThreadPreviewState(threadRef).sessions;
     for (const surface of closing) {
       if (
         readEnvironmentScope(threadRef.environmentId, AuthPreviewOperateScope) &&
@@ -396,7 +397,12 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
     closing: readonly RightPanelSurface[],
     closeSurfaces: () => void,
   ) => {
-    const message = agentControlledBrowserCloseConfirmation(closing, previewDesktopByTabId);
+    if (!threadRef) return;
+    const message = agentControlledBrowserCloseConfirmation(
+      closing,
+      readThreadPreviewState(threadRef).desktopByTabId,
+      m,
+    );
     if (!message || !getClientSettings().confirmTerminalClose) {
       closeSurfaces();
       return;
@@ -471,7 +477,7 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
     const otherLabels = surface.terminalIds
       .filter((terminalId) => terminalId !== surface.activeTerminalId)
       .map((terminalId) => terminalLabelsById.get(terminalId) ?? getTerminalLabel(terminalId, m));
-    void confirmTerminalClose([activeLabel, ...otherLabels]).then((confirmed) => {
+    void confirmTerminalClose([activeLabel, ...otherLabels], view).then((confirmed) => {
       if (confirmed) finish();
     });
   };
@@ -493,7 +499,7 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
         finishClose(closing);
         return;
       }
-      void confirmTerminalClose([first, ...rest]).then((confirmed) => {
+      void confirmTerminalClose([first, ...rest], view).then((confirmed) => {
         if (confirmed) finishClose(closing);
       });
     });

@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { msg, useGT } from "gt-react";
+import { getMessages, msg, useGT } from "gt-react";
 import * as Schema from "effect/Schema";
 import {
   useEffect,
@@ -13,7 +13,6 @@ import { useLocation, useMatches, useRouter, type AnyRouter } from "@tanstack/re
 import { moveWorkspaceFocus, workspaceAreaProps } from "../lib/workspaceFocus";
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { isElectron } from "../env";
-import { m } from "../i18n/messages";
 import { noteThreadVisit, readLastThread } from "../lastThread";
 import {
   releaseThreadUndoShortcut,
@@ -43,6 +42,7 @@ import {
 } from "../panelAnimations";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
+import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
@@ -176,7 +176,9 @@ function registerNavigationHistoryCommands(router: AnyRouter): () => void {
         event.stopPropagation();
         const lastThread = readLastThread(readRouteThreadRef(router));
         if (lastThread === null) {
-          toastManager.add({ type: "info", title: m(msg("No previous thread to go back to")) });
+          void getMessages().then((m) =>
+            toastManager.add({ type: "info", title: m(msg("No previous thread to go back to")) }),
+          );
           return;
         }
         void router.navigate({
@@ -538,6 +540,7 @@ export function AppSidebarLayout({
         ) : null}
         {children}
         <BackgroundThreadAnnouncer />
+        <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>

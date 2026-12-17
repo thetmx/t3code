@@ -1,8 +1,8 @@
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, mSource, T, useGT, useMessages } from "gt-react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
@@ -13,7 +13,7 @@ import {
   useUpdateScopedSettings,
 } from "./useScopedSettings";
 
-function regexError(pattern: string, resolve: MessageResolver = m): string | null {
+function regexError(pattern: string, resolve: MessageResolver = mSource): string | null {
   try {
     RegExp(pattern, "i");
     return null;

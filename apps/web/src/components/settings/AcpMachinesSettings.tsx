@@ -6,9 +6,8 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { AcpMachine, AcpMachineConfig, EnvironmentId } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import { m } from "~/i18n/messages";
 
 import { environmentCatalog } from "../../connection/catalog";
 import { connectPairing } from "../../connection/onboarding";
@@ -35,6 +34,7 @@ type CommandResult = Parameters<typeof squashAtomCommandFailure>[0];
 
 function useFailureMessage() {
   const gt = useGT();
+  const m = useMessages();
   return (result: CommandResult) => {
     const cause = squashAtomCommandFailure(result);
     return cause instanceof Error
