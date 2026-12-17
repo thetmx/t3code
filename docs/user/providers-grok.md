@@ -12,7 +12,7 @@ Each Grok Build instance keeps its own login separate from the desktop app and C
 
 ### Use the CLI's login instead
 
-Set **Connection** to **CLI (ACP)** in the instance's settings to run `cursor-agent acp` with the CLI's own login (`cursor-agent login`) and skip sign-in in T3 Code. Set **Binary path** if `cursor-agent` is not on your `PATH`. This mode works like any [ACP agent](./providers-acp.md): models come from the CLI, usage reports are unavailable, and after a checkpoint rollback the next turn starts a fresh session with the kept history. Switching the connection starts the next turn in a fresh session with the thread's context carried forward.
+Set **Connection** to **CLI (ACP)** in the instance's settings to run `cursor-agent acp` with the CLI's own login (`cursor-agent login`) and skip sign-in in T3 Code. Set **Binary path** if `cursor-agent` is not on your `PATH`. This mode works like any [ACP agent](./providers-acp.md): models come from the CLI, usage reports are unavailable, and after a checkpoint rollback the next turn starts a fresh session with the kept history.
 
 ## Upgrading
 
