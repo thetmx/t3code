@@ -86,7 +86,8 @@ export const CursorDriver: ProviderDriver<
       CursorUsageAccounts.CursorUsageAccounts.pipe(
         Effect.flatMap((accounts) =>
           accounts.scan({
-            instances,
+            // The CLI's account is not the SDK key the usage reader looks up.
+            instances: instances.filter((instance) => instance.config?.transport !== "acp"),
             windowStartMs,
             retentionCutoffMs,
             awaitRefresh,
