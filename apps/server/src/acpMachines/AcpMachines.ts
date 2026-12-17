@@ -18,6 +18,7 @@ import {
   type ServerSettings as ServerSettingsType,
 } from "@t3tools/contracts";
 import { spawnAndCollect } from "@t3tools/provider-core/server/snapshotProbe";
+import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NetService from "@t3tools/shared/Net";
 import * as Context from "effect/Context";
@@ -113,7 +114,7 @@ export function acpMachineSettings(
 export class AcpMachines extends Context.Service<
   AcpMachines,
   {
-    readonly list: Effect.Effect<{ readonly machines: ReadonlyArray<AcpMachine> }>;
+    readonly list: Effect.Effect<{ readonly machines: ReadonlyArray<AcpMachine> }, AcpMachineError>;
     readonly upsert: (input: AcpMachineConfig) => Effect.Effect<
       {
         readonly environmentId: EnvironmentId | null;
@@ -139,7 +140,7 @@ const make = Effect.gen(function* () {
   const scope = yield* Effect.scope;
   // Requests run later; they use the services this layer was built with.
   const context = yield* Effect.context<
-    ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem
+    ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path
   >();
 
   const rootDir = path.join(config.baseDir, "acp-machines");
@@ -187,14 +188,16 @@ const make = Effect.gen(function* () {
       Effect.andThen(Effect.fail(new AcpMachineError({ detail }))),
     );
 
+  // Only a missing file is empty; an unreadable one must not be overwritten by the next save.
   const readStored = fileSystem.readFileString(storePath).pipe(
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed("[]")),
     Effect.flatMap(decodeStoredMachines),
-    Effect.orElseSucceed((): ReadonlyArray<StoredMachine> => []),
+    Effect.catch(failWith("Could not read the saved ACP machines.")),
   );
   const writeStored = (machines: ReadonlyArray<StoredMachine>) =>
-    fileSystem.makeDirectory(rootDir, { recursive: true }).pipe(
-      Effect.andThen(encodeStoredMachines(machines)),
-      Effect.flatMap((json) => fileSystem.writeFileString(storePath, json)),
+    encodeStoredMachines(machines).pipe(
+      Effect.flatMap((contents) => writeFileStringAtomically({ filePath: storePath, contents })),
+      Effect.provide(context),
     );
   const readEnvironmentId = (id: AcpMachineId) =>
     machinePaths(id).pipe(
@@ -293,7 +296,10 @@ const make = Effect.gen(function* () {
   // Saves and removals rewrite one file, so they take turns.
   const writes = yield* Semaphore.make(1);
 
-  yield* Effect.forEach(yield* readStored, start, { discard: true });
+  yield* readStored.pipe(
+    Effect.flatMap((machines) => Effect.forEach(machines, start, { discard: true })),
+    Effect.ignore,
+  );
 
   return AcpMachines.of({
     list: readStored.pipe(
@@ -313,8 +319,9 @@ const make = Effect.gen(function* () {
             Effect.catch(failWith(`Could not set up ${input.label}'s settings.`)),
           );
           const stored = yield* readStored;
+          const existing = stored.find((machine) => machine.id === input.id);
           const port =
-            stored.find((existing) => existing.id === input.id)?.port ??
+            existing?.port ??
             (yield* net
               .reserveLoopbackPort()
               .pipe(Effect.catch(failWith(`Could not find a free port for ${input.label}.`))));
@@ -323,10 +330,12 @@ const make = Effect.gen(function* () {
             ...stored.filter((existing) => existing.id !== input.id),
             saved,
           ]).pipe(Effect.catch(failWith(`Could not save ${input.label}.`)));
+          // The sidecar takes its label when it starts.
+          if (existing !== undefined && existing.label !== input.label) yield* stop(input.id);
+          yield* start(saved);
           return saved;
         }),
       );
-      yield* start(machine);
       const pairingUrl = yield* mintPairingLink(machine).pipe(
         Effect.catch(failWith(`${machine.label}'s server did not start.`)),
       );
@@ -338,9 +347,9 @@ const make = Effect.gen(function* () {
         readStored.pipe(
           Effect.flatMap((stored) => writeStored(stored.filter((machine) => machine.id !== id))),
           Effect.catch(failWith("Could not remove this machine.")),
+          Effect.andThen(stop(id)),
         ),
       );
-      yield* stop(id);
     }),
   });
 });

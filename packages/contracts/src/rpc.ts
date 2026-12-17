@@ -1104,7 +1104,7 @@ const WsServerReclaimDatabaseSpaceRpc = Rpc.make(WS_METHODS.serverReclaimDatabas
 const WsAcpMachinesListRpc = Rpc.make(WS_METHODS.acpMachinesList, {
   payload: Schema.Struct({}),
   success: AcpMachineList,
-  error: EnvironmentAuthorizationError,
+  error: Schema.Union([AcpMachineError, EnvironmentAuthorizationError]),
 });
 
 const WsAcpMachinesUpsertRpc = Rpc.make(WS_METHODS.acpMachinesUpsert, {
