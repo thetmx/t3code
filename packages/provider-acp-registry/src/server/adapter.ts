@@ -76,6 +76,8 @@ const isAcpRequestError = Schema.is(EffectAcpErrors.AcpRequestError);
 
 export interface AcpRegistryAdapterV2Options {
   readonly instanceId: Parameters<typeof makeAcpAdapterV2>[0]["instanceId"];
+  /** Another driver that runs its agent over ACP owns the instance. */
+  readonly driver?: ProviderDriverKind;
   readonly settings: AcpRegistrySettings;
   readonly environment: NodeJS.ProcessEnv;
   readonly selfInvocation: SelfInvocation;
@@ -267,7 +269,7 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
   const useHttpMcpServers =
     copilotRouting !== undefined || prefersHttpMcpTransport(options.settings);
   const flavor: AcpAdapterV2Flavor = {
-    driver: ACP_REGISTRY_PROVIDER,
+    driver: options.driver ?? ACP_REGISTRY_PROVIDER,
     capabilities: {
       ...AcpProviderCapabilitiesV2,
       // Cancelling a Copilot prompt also kills the background agents it started.
@@ -477,11 +479,10 @@ export type AcpRegistryAdapterV2DriverEnv =
   | ProviderEventLoggers.ProviderEventLoggers
   | ProviderHost.ProviderHost;
 
-export const AcpRegistryAdapterV2Driver: ProviderAdapterDriver<
-  AcpRegistrySettings,
-  AcpRegistryAdapterV2DriverEnv
-> = {
-  driverKind: ACP_REGISTRY_PROVIDER,
+export const makeAcpRegistryAdapterV2Driver = (
+  driver: ProviderDriverKind = ACP_REGISTRY_PROVIDER,
+): ProviderAdapterDriver<AcpRegistrySettings, AcpRegistryAdapterV2DriverEnv> => ({
+  driverKind: driver,
   configSchema: AcpRegistrySettings,
   defaultConfig: (): AcpRegistrySettings => DEFAULT_ACP_REGISTRY_SETTINGS,
   create: Effect.fn("AcpRegistryAdapterV2Driver.create")(
@@ -492,6 +493,7 @@ export const AcpRegistryAdapterV2Driver: ProviderAdapterDriver<
       const makeNativeLogger = yield* makeAcpNativeLoggerFactory();
       return yield* makeAcpRegistryAdapterV2({
         instanceId: input.instanceId,
+        driver,
         settings: { ...input.config, enabled: input.enabled },
         environment: yield* mergeProviderInstanceEnvironment(input.environment, hostEnvironment),
         selfInvocation,
@@ -499,7 +501,7 @@ export const AcpRegistryAdapterV2Driver: ProviderAdapterDriver<
         nativeLogging: (threadId) =>
           makeNativeLogger({
             nativeEventLogger: providerEventLoggers.native,
-            provider: ACP_REGISTRY_PROVIDER,
+            provider: driver,
             threadId,
           }),
       });
@@ -509,7 +511,7 @@ export const AcpRegistryAdapterV2Driver: ProviderAdapterDriver<
         Effect.mapError(
           (cause) =>
             new ProviderAdapterDriverCreateError({
-              driver: ACP_REGISTRY_PROVIDER,
+              driver,
               instanceId: input.instanceId,
               detail: "Failed to create ACP Registry adapter.",
               cause,
@@ -517,4 +519,6 @@ export const AcpRegistryAdapterV2Driver: ProviderAdapterDriver<
         ),
       ),
   ),
-};
+});
+
+export const AcpRegistryAdapterV2Driver = makeAcpRegistryAdapterV2Driver();
