@@ -572,9 +572,11 @@ describe("Spec: RPC Session, Wire Protocol, and Server Config Stream", () => {
     "filters unknown forward-compat config members while preserving verbatim server settings",
     () => {
       const edgeHost = Rpc.box("rpc-forward-compat-host");
-      const shortcut = compileResolvedKeybindingsConfig([
+      const binding = compileResolvedKeybindingsConfig([
         { key: "mod+j", command: "terminal.toggle" },
-      ])[0]!.shortcut;
+      ])[0]!;
+      if (!("shortcut" in binding)) throw new Error("mod+j compiles to a single-key binding");
+      const shortcut = binding.shortcut;
       const serverCustomSettings = { ...DEFAULT_SERVER_SETTINGS, defaultAutoPull: true };
 
       return Story.make({ name: "rpc-forward-compat-config", hosts: [edgeHost] })(

@@ -1058,7 +1058,7 @@ describe("DesktopShellEnvironment", () => {
         handler: (command) => {
           if (command._tag !== "StandardCommand") return "";
           withoutProfile.push(command.args.includes("-NoProfile"));
-          return envOutput({ PATH: "C:\\Profile\\Node;C:\\Windows\\System32" });
+          return powershellEnvOutput({ PATH: "C:\\Profile\\Node;C:\\Windows\\System32" });
         },
       });
       assert.isTrue(prepared);

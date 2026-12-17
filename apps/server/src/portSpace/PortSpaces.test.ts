@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - the helper scripts are checked by running a real sh.
+// oxlint-disable effecttsgo/node-builtin-import -- the helper scripts are checked by running a real sh.
 import { describe, expect, it } from "@effect/vitest";
 import { ThreadId } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";

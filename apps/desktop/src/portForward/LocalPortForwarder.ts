@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Local listeners and tunnel sockets are Node streams at the Electron main boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- Local listeners and tunnel sockets are Node streams at the Electron main boundary.
 /**
  * Exposes one thread's port space listeners at their own ports on this machine's loopback, so
  * `curl localhost:3000` reaches that thread's app. Each accepted connection opens one tunnel into

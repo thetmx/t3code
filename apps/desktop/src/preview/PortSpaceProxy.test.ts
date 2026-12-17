@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Tests drive the proxy over real loopback sockets and WebSockets.
+// oxlint-disable effecttsgo/node-builtin-import -- Tests drive the proxy over real loopback sockets and WebSockets.
 import * as NodeWS from "@effect/platform-node/NodeWS";
 import { assert, describe, it } from "@effect/vitest";
 import type { Session } from "electron";

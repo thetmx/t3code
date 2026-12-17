@@ -1,5 +1,4 @@
-// The route is an HTTP upgrade into raw sockets, so the tests drive a real server with real sockets.
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- The route is an HTTP upgrade into raw sockets, so the tests drive a real server with real sockets.
 import { NodeHttpServer } from "@effect/platform-node";
 import { describe, expect, it } from "@effect/vitest";
 import {
