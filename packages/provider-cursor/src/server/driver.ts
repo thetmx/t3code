@@ -107,7 +107,7 @@ export const CursorDriver: ProviderDriver<
           commandArgs: ["acp"],
           customModels: config.customModels,
         }),
-        // A distinct key so SDK conversations are handed off instead of resumed over ACP.
+        // SDK agent ids and ACP session ids are separate namespaces.
         continuationIdentity: {
           driverKind: DRIVER_KIND,
           continuationKey: `${DRIVER_KIND}:acp:instance:${instanceId}`,
