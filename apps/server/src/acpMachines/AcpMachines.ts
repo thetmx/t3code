@@ -315,10 +315,10 @@ const make = Effect.gen(function* () {
     upsert: Effect.fn("AcpMachines.upsert")(function* (input) {
       const machine = yield* writes.withPermits(1)(
         Effect.gen(function* () {
+          const stored = yield* readStored;
           yield* seedSettings(input).pipe(
             Effect.catch(failWith(`Could not set up ${input.label}'s settings.`)),
           );
-          const stored = yield* readStored;
           const existing = stored.find((machine) => machine.id === input.id);
           const port =
             existing?.port ??

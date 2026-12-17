@@ -210,7 +210,7 @@ const ENV_LINE = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/;
 
 // Lines are kept verbatim: whitespace can be part of an argument or a value.
 function parseLines(text: string) {
-  return text.split("\n").filter((line) => line.trim().length > 0);
+  return text.split("\n").filter((line) => line.length > 0);
 }
 
 // Named after its label, so adding a removed machine again under that name brings its threads back.
