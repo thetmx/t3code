@@ -252,7 +252,7 @@ function AcpMachineForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const envLines = parseLines(env);
+  const envLines = parseLines(env).filter((line) => line.trim().length > 0);
   const badEnvLine = envLines.find((line) => !ENV_LINE.test(line));
   const canSave =
     !saving && label.trim().length > 0 && command.trim().length > 0 && badEnvLine === undefined;
