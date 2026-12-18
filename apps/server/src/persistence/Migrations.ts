@@ -488,9 +488,11 @@ type MigrationRow = { readonly id: number; readonly name: string };
 // A track switch is safe only when this build knows the recorded V2 history. Older
 // databases can have site-local migrations before V2, so those remain warnings.
 export function checkMigrationHistory(
-  recorded: ReadonlyArray<MigrationRow>,
+  allRecorded: ReadonlyArray<MigrationRow>,
   throughId = BUILD_MIGRATION_HEAD,
 ) {
+  // runMigrations moves a legacy fork record to the fork ledger before upstream migrations run.
+  const recorded = allRecorded.filter((row) => !isLegacyForkMigration(row));
   const unknown = recorded.findLast(
     ({ id }) => id >= FIRST_V2_MIGRATION_ID && !manifestNames.has(id),
   );
@@ -532,11 +534,7 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
   const recorded = yield* sql<MigrationRow>`
     SELECT migration_id AS id, name FROM effect_sql_migrations ORDER BY migration_id
   `;
-  // runMigrations moves a legacy fork record to the fork ledger before upstream migrations run.
-  const result = checkMigrationHistory(
-    recorded.filter((row) => !isLegacyForkMigration(row)),
-    throughId,
-  );
+  const result = checkMigrationHistory(recorded, throughId);
   if (result.reason !== undefined) {
     return yield* new Migrator.MigrationError({ kind: "BadState", message: result.reason });
   }
