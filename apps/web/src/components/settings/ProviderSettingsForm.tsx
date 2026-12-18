@@ -116,6 +116,7 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["GCP project", msg("GCP project")],
   ["GCP location", msg("GCP location")],
   ["ACP source", msg("ACP source")],
+  ["Connection", msg({ context: "settings field, how T3 Code reaches a provider" })`Connection`],
   ["Registry agent ID", msg("Registry agent ID")],
   ["Executable override", msg("Executable override")],
   ["Authentication method", msg("Authentication method")],
@@ -205,6 +206,13 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
     msg("Path to the fx binary. All fx instances on this machine share its fx login."),
   ],
   ["Path to the Kiro CLI binary.", msg("Path to the Kiro CLI binary.")],
+  ["Path to the cursor-agent binary.", msg("Path to the cursor-agent binary.")],
+  [
+    "SDK signs in through T3 Code. CLI (ACP) runs `cursor-agent acp` with the CLI's own login.",
+    msg(
+      "SDK signs in through T3 Code. CLI (ACP) runs `cursor-agent acp` with the CLI's own login.",
+    ),
+  ],
   [
     "Path to the Muse Code binary on this environment. Sign in with muse login on that host.",
     msg("Path to the Muse Code binary on this environment. Sign in with muse login on that host."),
@@ -253,6 +261,8 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["Google account", msg("Google account")],
   ["Gemini API key", msg("Gemini API key")],
   ["Local command", msg("Local command")],
+  ["SDK", msg({ context: "option, connect through the provider's SDK" })`SDK`],
+  ["CLI (ACP)", msg("CLI (ACP)")],
 ]);
 
 function packageFieldText(text: string, resolve: MessageResolver): string {

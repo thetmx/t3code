@@ -10,6 +10,10 @@ Run Grok Build locally in T3 Code through the bundled Cursor SDK.
 
 Each Grok Build instance keeps its own login separate from the desktop app and CLI. A configured `CURSOR_API_KEY` overrides browser sign-in. **Change account** or **Sign out** stops running threads for that instance while keeping history (to revoke a key early, delete it in your account dashboard).
 
+### Use the CLI's login instead
+
+Set **Connection** to **CLI (ACP)** in the instance's settings to run `cursor-agent acp` with the CLI's own login (`cursor-agent login`) and skip sign-in in T3 Code. Set **Binary path** if `cursor-agent` is not on your `PATH`. This mode works like any [ACP agent](./providers-acp.md): models come from the CLI, usage reports are unavailable, and after a checkpoint rollback the next turn starts a fresh session with the kept history.
+
 ## Upgrading
 
 Existing Cursor SDK threads, provider settings, and sign-in carry over. If you configure T3 Code with provider IDs, Grok Build still uses `cursor`. The SDK still uses `CURSOR_API_KEY` and the CLI still accepts `agent` commands.

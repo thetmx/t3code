@@ -45,8 +45,14 @@ import * as CursorCredentialStore from "./credentialStore.ts";
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
 import * as CursorSdk from "./CursorSdk.ts";
 import * as CursorUsageAccounts from "./CursorUsageAccounts.ts";
+import {
+  makeAcpRegistryInstance,
+  type AcpRegistryDriverEnv,
+} from "@t3tools/provider-acp-registry/server/driver";
+import { AcpRegistrySettings } from "@t3tools/provider-acp-registry/settings";
 
 const decodeCursorSettings = Schema.decodeSync(CursorSettings);
+const decodeAcpRegistrySettings = Schema.decodeSync(AcpRegistrySettings);
 const isSdkRunnerError = Schema.is(CursorAgentSdk.CursorAgentSdkRunnerError);
 
 const DRIVER_KIND = ProviderDriverKind.make("cursor");
@@ -62,6 +68,7 @@ export type CursorDriverEnv =
   | Path.Path
   | HttpClient.HttpClient
   | CursorSdk.CursorSdk
+  | AcpRegistryDriverEnv
   | ProviderHost.ProviderHost;
 
 export const CursorDriver: ProviderDriver<
@@ -84,7 +91,8 @@ export const CursorDriver: ProviderDriver<
       CursorUsageAccounts.CursorUsageAccounts.pipe(
         Effect.flatMap((accounts) =>
           accounts.scan({
-            instances,
+            // The CLI's account is not the SDK key the usage reader looks up.
+            instances: instances.filter((instance) => instance.config?.transport !== "acp"),
             windowStartMs,
             retentionCutoffMs,
             awaitRefresh,
@@ -92,14 +100,36 @@ export const CursorDriver: ProviderDriver<
         ),
       ),
   },
-  create: Effect.fn("CursorDriver.create")(function* ({
-    instanceId,
-    displayName,
-    accentColor,
-    environment,
-    enabled,
-    config,
-  }) {
+  create: Effect.fn("CursorDriver.create")(function* (input) {
+    const { instanceId, displayName, accentColor, environment, enabled, config } = input;
+    // The CLI keeps its own login, so T3 runs `cursor-agent acp` as a plain ACP agent.
+    if (config.transport === "acp") {
+      return yield* makeAcpRegistryInstance({
+        ...input,
+        displayName: displayName ?? "Grok Build",
+        config: decodeAcpRegistrySettings({
+          source: "local",
+          commandPath: config.binaryPath || "cursor-agent",
+          commandArgs: ["acp"],
+          customModels: config.customModels,
+        }),
+        // SDK agent ids and ACP session ids are separate namespaces.
+        continuationIdentity: {
+          driverKind: DRIVER_KIND,
+          continuationKey: `${DRIVER_KIND}:acp:instance:${instanceId}`,
+        },
+      }).pipe(
+        Effect.mapError(
+          (cause) =>
+            new ProviderDriverError({
+              driver: DRIVER_KIND,
+              instanceId,
+              detail: "Failed to build the Grok Build ACP provider.",
+              cause,
+            }),
+        ),
+      );
+    }
     const host = yield* ProviderHost.ProviderHost;
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
