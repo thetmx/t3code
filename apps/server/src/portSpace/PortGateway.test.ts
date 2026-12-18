@@ -1,6 +1,5 @@
 // The gateway is real sockets and a real relay process, so the tests dial real loopback ports.
-// The "namespace" is the host's own loopback: wrapSpawn leaves the relay's spawn untouched.
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- The "namespace" is the host's own loopback: wrapSpawn leaves the relay's spawn untouched.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import { ThreadId } from "@t3tools/contracts";

@@ -1,7 +1,7 @@
-import { msg } from "gt-react";
+import { msg, mSource } from "gt-react";
 import { CalendarClockIcon, CircleCheckIcon, ClockIcon } from "lucide-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 
 import type { SnoozePreset } from "./Sidebar.snooze";
 import {
@@ -28,7 +28,7 @@ export function buildThreadStateActionItems(
     readonly onCustomSnooze: () => Promise<void>;
     readonly onWake: () => Promise<void>;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> {
   const items: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [];
 

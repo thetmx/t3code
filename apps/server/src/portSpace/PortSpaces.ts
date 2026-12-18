@@ -14,7 +14,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- the namespace id is derived synchronously at spawn.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- the namespace id is derived synchronously at spawn.
 import * as NodeCrypto from "node:crypto";
 
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";

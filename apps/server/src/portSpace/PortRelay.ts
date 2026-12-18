@@ -1,6 +1,5 @@
 // A TCP relay is raw bytes in and out; there is nothing for Effect to model here, and
 // `t3 portspace-relay` is on the startup path of every port space (see bin.ts).
-// @effect-diagnostics nodeBuiltinImport:off
 import * as NodeNet from "node:net";
 
 /**

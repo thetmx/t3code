@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- The SOCKS listener and tunnel sockets are Node streams at the Electron main boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- The SOCKS listener and tunnel sockets are Node streams at the Electron main boundary.
 /** A per-thread SOCKS5 proxy that sends loopback requests through the environment's port tunnel. */
 import * as NodeWS from "@effect/platform-node/NodeWS";
 import type { Session } from "electron";
@@ -388,10 +388,12 @@ export const make = Effect.fn("PortSpaceProxy.make")(function* (
   };
 
   return PortSpaceProxy.of({
-    setTunnel: Effect.fn("PortSpaceProxy.setTunnel")(function* ({ environmentId, access }) {
-      if (access === null) tunnels.delete(environmentId);
-      else tunnels.set(environmentId, access);
-    }),
+    setTunnel: Effect.fn("PortSpaceProxy.setTunnel")(({ environmentId, access }) =>
+      Effect.sync(() => {
+        if (access === null) tunnels.delete(environmentId);
+        else tunnels.set(environmentId, access);
+      }),
+    ),
     openTunnel: Effect.fn("PortSpaceProxy.openTunnel")(function* ({
       environmentId,
       threadId,
