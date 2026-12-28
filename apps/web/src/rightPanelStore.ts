@@ -1895,7 +1895,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         })),
       removeThread: (ref) => {
         const threadKeys = [scopedThreadKey(ref), scopedThreadKey(threadTabsRef(ref))];
-        for (const threadKey of threadKeys) rightPanelStorage.forget(threadKey);
+        for (const threadKey of threadKeys) rightPanelStorage.claim(threadKey);
         set((state) => {
           if (
             !threadKeys.some(
