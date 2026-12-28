@@ -1886,7 +1886,7 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
               yield* remember();
               creationWatcher ??= yield* watchCreation;
               yield* Queue.take(creation);
-              yield* markSynchronizing;
+              yield* markSynchronizing(session);
               break;
             }
             case "unavailable": {
@@ -2036,7 +2036,6 @@ export class EnvironmentThreads extends Context.Service<
 
 const make = Effect.gen(function* () {
   const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
-  const shells = yield* EnvironmentShells.EnvironmentShells;
   const historyController = yield* Effect.serviceOption(
     ThreadHistoryController.ThreadHistoryController,
   );
@@ -2088,6 +2087,8 @@ const make = Effect.gen(function* () {
   const states = yield* RcMap.make({
     lookup: Effect.fn("EnvironmentThreads.sync")(function* (key: string) {
       const { environmentId, threadId } = parseThreadKey(key);
+      // EnvironmentShells depends on this service, so the shell comes from the reader's context.
+      const shells = yield* Effect.serviceOption(EnvironmentShells.EnvironmentShells);
       const resume = yield* RcMap.get(resumes, key);
       // A restored backup can bring a deleted thread back under lower sequences, so a new reader
       // inherits neither the deletion nor the page it kept from being saved.
@@ -2113,15 +2114,19 @@ const make = Effect.gen(function* () {
           makeEnvironmentThreadState(
             threadId,
             resume,
-            shells
-              .changes(environmentId)
-              .pipe(
-                Stream.map((shell) =>
-                  Option.exists(shell.snapshot, (snapshot) =>
-                    snapshot.threads.some((thread) => thread.id === threadId),
+            Option.match(shells, {
+              onNone: () => Stream.never,
+              onSome: (service) =>
+                service
+                  .changes(environmentId)
+                  .pipe(
+                    Stream.map((shell) =>
+                      Option.exists(shell.snapshot, (snapshot) =>
+                        snapshot.threads.some((thread) => thread.id === threadId),
+                      ),
+                    ),
                   ),
-                ),
-              ),
+            }),
           ).pipe(Effect.map(SubscriptionRef.changes)),
         ),
         {

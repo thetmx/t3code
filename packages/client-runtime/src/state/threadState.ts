@@ -42,6 +42,7 @@ export function resolveThreadSyncPhase(input: {
     case "empty":
     case "cached":
     case "synchronizing":
+    case "missing":
       if (input.hasError) return "failed";
       return input.detailExists ? "syncing" : "loading";
     case "deleted":
