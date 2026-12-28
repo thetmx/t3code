@@ -305,6 +305,7 @@ export function useThreadList(input: {
         now: layoutTime,
         workingShelfEnabled,
         workingShelfExpanded: input.workingShelfExpanded,
+        waitingShelfEnabled: true,
         waitingShelfExpanded: input.waitingShelfExpanded,
         projectFolders,
         inboxReturnAt: inbox.returnedAt,

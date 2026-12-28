@@ -1592,7 +1592,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const pinnedByGroup = pinnedThreadsByGroup(threads);
   const groupPinTargets = (outline: Parameters<typeof SidebarThreadGroup>[0]["outline"]) =>
     threadGroupPinTargets(
-      { section: outline.section, groupId: outline.group.id },
+      // Waiting is a split of Working, so its groups pin the same way.
+      {
+        section: outline.section === "waiting" ? "working" : outline.section,
+        groupId: outline.group.id,
+      },
       outline.members,
       pinnedByGroup,
     );

@@ -1388,7 +1388,7 @@ describe("Working section beta", () => {
       makeThread({ id: ThreadId.make("parked"), title: "parked", runtime: idle }),
     ];
     const buildWaiting = (input: Partial<Parameters<typeof buildThreadListItems>[0]> = {}) =>
-      build({ threads: waitingThreads, ...input });
+      build({ threads: waitingThreads, waitingShelfEnabled: true, ...input });
 
     it("folds parked threads into a shelf of their own, apart from Working", () => {
       const layout = buildWaiting();
