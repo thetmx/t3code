@@ -1222,16 +1222,8 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
         ? snoozeWakeLabel(heading.sharedWakeAt, { now: input.snoozeLabelNow }, resolve)
         : undefined,
   });
-  // Working and Waiting share the "working" section, so headings are also bound to their range.
   const section = (start: number, end: number, sections: ReadonlyArray<ThreadListSection>) =>
-    withThreadGroupHeadings(
-      threadItems,
-      start,
-      end,
-      headings.filter((placement) => placement.index >= start && placement.index < end),
-      sections,
-      toGroupItem,
-    );
+    withThreadGroupHeadings(threadItems, start, end, headings, sections, toGroupItem);
   const folders = input.projectFolders;
   // Folders list only the active section, whose rows have no headings.
   const pinnedEnd = folders?.[0]?.startIndex ?? activeEnd;
