@@ -188,6 +188,16 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["Google account", msg("Google account")],
   ["Gemini API key", msg("Gemini API key")],
   ["Local command", msg("Local command")],
+  ["Connection", msg({ context: "settings field, how T3 Code reaches a provider" })`Connection`],
+  ["Path to the cursor-agent binary.", msg("Path to the cursor-agent binary.")],
+  [
+    "SDK signs in through T3 Code. CLI (ACP) runs `cursor-agent acp` with the CLI's own login.",
+    msg(
+      "SDK signs in through T3 Code. CLI (ACP) runs `cursor-agent acp` with the CLI's own login.",
+    ),
+  ],
+  ["SDK", msg({ context: "option, connect through the provider's SDK" })`SDK`],
+  ["CLI (ACP)", msg("CLI (ACP)")],
 ]);
 
 /** The translated copy of a label, description or placeholder a provider package authored. */
