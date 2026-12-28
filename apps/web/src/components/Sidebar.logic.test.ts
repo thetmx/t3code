@@ -124,7 +124,7 @@ describe("withoutRemovedCheckout", () => {
 describe("resolveAdjacentThreadId", () => {
   const threadIds = ["t1", "t2", "t3", "t4"];
 
-  it("visits unseen threads first in either direction, then walks in order", () => {
+  it("visits unseen threads first in either direction, then walks in order and wraps", () => {
     const unseen = new Set(["t1"]);
     const input = { threadIds, isUnseen: (id: string) => unseen.has(id) };
     expect(resolveAdjacentThreadId({ ...input, currentThreadId: "t2", direction: "next" })).toBe(
@@ -139,7 +139,7 @@ describe("resolveAdjacentThreadId", () => {
     );
     expect(
       resolveAdjacentThreadId({ ...input, currentThreadId: "t1", direction: "previous" }),
-    ).toBeNull();
+    ).toBe("t4");
   });
 });
 
