@@ -13716,11 +13716,7 @@
   "885f8919f43700d2": "Maszyny ACP",
   "ff74d967c7b28ab1": "Dodaj środowisko, którego agentem jest polecenie ACP – dla agentów pracujących na innej maszynie, np. na platformie agentów w chmurze. Działa obok serwera tego komputera.",
   "30743025695ef1da": ["Uruchamia ", ["command"], " jako osobne środowisko."],
-  "efef742c55dd822b": [
-    "Uruchamia ",
-    ["command"],
-    " na tym komputerze, ale ta aplikacja nie jest z nim połączona."
-  ],
+  "efef742c55dd822b": ["Uruchamia ", ["command"], " na tym komputerze, ale ta aplikacja nie jest z nim połączona."],
   "1a2c1be01967db89": "Agenci w chmurze",
   "26d33933131fefa5": "Jeden w wierszu",
   "2525295e0b575c12": "W każdym wierszu użyj NAZWA=wartość.",

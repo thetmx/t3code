@@ -4768,7 +4768,10 @@ export default function ChatView(props: ChatViewProps) {
                     footer={timelineFooter}
                     footerStatus={
                       shownThreadSyncPhase === null ? null : (
-                        <ThreadSyncStatus phase={shownThreadSyncPhase} loadError={threadLoadError} />
+                        <ThreadSyncStatus
+                          phase={shownThreadSyncPhase}
+                          loadError={threadLoadError}
+                        />
                       )
                     }
                     listRef={legendListRef}
@@ -4938,7 +4941,9 @@ export default function ChatView(props: ChatViewProps) {
                                   composerRef={composerRef}
                                   composerDraftTarget={composerDraftTarget}
                                   environmentId={environmentId}
-                                  attachmentUploadsCapabilityKnown={attachmentUploadsCapabilityKnown}
+                                  attachmentUploadsCapabilityKnown={
+                                    attachmentUploadsCapabilityKnown
+                                  }
                                   supportsAttachmentUploads={supportsAttachmentUploads}
                                   supportsQuestionAttachments={supportsQuestionAttachments}
                                   maxFileAttachmentBytes={maxFileAttachmentBytes}
@@ -4989,7 +4994,9 @@ export default function ChatView(props: ChatViewProps) {
                                                     ? gt`Preparing worktree`
                                                     : projectCloneSendBlockReason))
                                   }
-                                  isPreparingWorktree={isPreparingWorktree && !sendQueuesBehindSetup}
+                                  isPreparingWorktree={
+                                    isPreparingWorktree && !sendQueuesBehindSetup
+                                  }
                                   scrollToEndShown={showScrollToBottom && !isThreadFindActive}
                                   bannerItems={
                                     isDraftHeroState || composerBannerItems.length === 0
@@ -5136,7 +5143,9 @@ export default function ChatView(props: ChatViewProps) {
                                     machineLocked={machineLocked}
                                     onComposerFocusRequest={scheduleComposerFocusStable}
                                     {...(canCheckoutPullRequestIntoThread
-                                      ? { onCheckoutPullRequestRequest: openPullRequestDialogStable }
+                                      ? {
+                                          onCheckoutPullRequestRequest: openPullRequestDialogStable,
+                                        }
                                       : {})}
                                     {...(canChangeEnvironment
                                       ? { onEnvironmentChange: onEnvironmentChangeStable }
@@ -5229,7 +5238,9 @@ export default function ChatView(props: ChatViewProps) {
                     activeProjectName={activeProject?.title}
                     activeProjectScripts={activeProject ? activeProjectScripts : undefined}
                     preferredScriptId={
-                      activeProject ? (lastInvokedScriptByProjectId[activeProject.id] ?? null) : null
+                      activeProject
+                        ? (lastInvokedScriptByProjectId[activeProject.id] ?? null)
+                        : null
                     }
                     keybindings={keybindings}
                     availableEditors={availableEditors}

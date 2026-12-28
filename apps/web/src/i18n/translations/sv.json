@@ -12671,11 +12671,7 @@
   "885f8919f43700d2": "ACP-maskiner",
   "ff74d967c7b28ab1": "Lägg till en miljö vars agent är ett ACP-kommando, för agenter som arbetar på en annan maskin, till exempel en plattform för molnagenter. Den körs bredvid den här datorns server.",
   "30743025695ef1da": ["Kör ", ["command"], " som en egen miljö."],
-  "efef742c55dd822b": [
-    "Kör ",
-    ["command"],
-    " på den här datorn, men appen är inte ansluten till den."
-  ],
+  "efef742c55dd822b": ["Kör ", ["command"], " på den här datorn, men appen är inte ansluten till den."],
   "1a2c1be01967db89": "Molnagenter",
   "26d33933131fefa5": "En per rad",
   "2525295e0b575c12": "Använd NAMN=värde på varje rad.",

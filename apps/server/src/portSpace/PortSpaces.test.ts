@@ -1,11 +1,11 @@
 // oxlint-disable effecttsgo/node-builtin-import -- the helper scripts are checked by running a real sh.
 import { describe, expect, it } from "@effect/vitest";
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import type { PortSpaceSpawn } from "@t3tools/shared/ThreadPortSpace";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";

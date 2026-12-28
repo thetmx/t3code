@@ -5,7 +5,8 @@
  * @module PortSpaces
  */
 
-import type { PortSpacesStatus, ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PortSpacesStatus } from "@t3tools/contracts/portSpace";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import type { PortSpaceSpawn, PortSpaceSpawnInput } from "@t3tools/shared/ThreadPortSpace";

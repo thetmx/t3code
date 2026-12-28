@@ -6928,16 +6928,7 @@
   "ef26178bd63b5b75": "Fäller ihop de arbetande trådarna.",
   "59f956b4745a8a17": "Fäller ut de arbetande trådarna.",
   "0668127573310264": "Väntar",
-  "f060f97f8a45de7d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " väntande tråd"],
-        "other": [["count"], " väntande trådar"]
-      }
-    ]
-  ],
+  "f060f97f8a45de7d": [["count", "plural", { "one": [["count"], " väntande tråd"], "other": [["count"], " väntande trådar"] }]],
   "4d08aaf8bd897ff4": "Fäller ihop de väntande trådarna.",
   "d5b7c7300bde3c23": "Fäller ut de väntande trådarna.",
   "e590a7ed65dffcee": [["count", "plural", { "one": [["count"], " snoozad tråd"], "other": [["count"], " snoozade trådar"] }]],

@@ -13181,11 +13181,7 @@
   "885f8919f43700d2": "ACP-Maschinen",
   "ff74d967c7b28ab1": "Füge eine Umgebung hinzu, deren Agent ein ACP-Befehl ist – für Agenten, die auf einem anderen Rechner arbeiten, etwa einer Cloud-Agent-Plattform. Sie läuft neben dem Server dieses Computers.",
   "30743025695ef1da": ["Führt ", ["command"], " als eigene Umgebung aus."],
-  "efef742c55dd822b": [
-    "Führt ",
-    ["command"],
-    " auf diesem Computer aus, aber diese App ist nicht damit verbunden."
-  ],
+  "efef742c55dd822b": ["Führt ", ["command"], " auf diesem Computer aus, aber diese App ist nicht damit verbunden."],
   "1a2c1be01967db89": "Cloud-Agenten",
   "26d33933131fefa5": "Eins pro Zeile",
   "2525295e0b575c12": "Verwende NAME=Wert in jeder Zeile.",

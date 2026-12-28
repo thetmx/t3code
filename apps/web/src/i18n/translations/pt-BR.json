@@ -12889,11 +12889,7 @@
   "885f8919f43700d2": "Máquinas ACP",
   "ff74d967c7b28ab1": "Adicione um ambiente cujo agente é um comando ACP, para agentes que trabalham em outra máquina, como uma plataforma de agentes na nuvem. Ele roda ao lado do servidor deste computador.",
   "30743025695ef1da": ["Executa ", ["command"], " como um ambiente próprio."],
-  "efef742c55dd822b": [
-    "Executa ",
-    ["command"],
-    " neste computador, mas este app não está conectado a ele."
-  ],
+  "efef742c55dd822b": ["Executa ", ["command"], " neste computador, mas este app não está conectado a ele."],
   "1a2c1be01967db89": "Agentes na nuvem",
   "26d33933131fefa5": "Um por linha",
   "2525295e0b575c12": "Use NOME=valor em cada linha.",

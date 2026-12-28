@@ -4,7 +4,7 @@
  * before the project root; missing, unreadable, or invalid files are treated as absent.
  * @module CursorWorktreeSetup
  */
-import type { ProjectScript } from "@t3tools/contracts";
+import type { ProjectScript } from "@t3tools/contracts/project";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

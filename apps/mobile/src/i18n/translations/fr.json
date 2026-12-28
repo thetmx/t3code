@@ -7186,16 +7186,7 @@
   "ef26178bd63b5b75": "Réduit les fils en cours.",
   "59f956b4745a8a17": "Développe les fils en cours.",
   "0668127573310264": "En attente",
-  "f060f97f8a45de7d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " fil en attente"],
-        "other": [["count"], " fils en attente"]
-      }
-    ]
-  ],
+  "f060f97f8a45de7d": [["count", "plural", { "one": [["count"], " fil en attente"], "other": [["count"], " fils en attente"] }]],
   "4d08aaf8bd897ff4": "Réduit les fils en attente.",
   "d5b7c7300bde3c23": "Développe les fils en attente.",
   "e590a7ed65dffcee": [["count", "plural", { "one": [["count"], " fil reporté"], "other": [["count"], " fils reportés"] }]],

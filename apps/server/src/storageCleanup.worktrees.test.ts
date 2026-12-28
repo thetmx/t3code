@@ -1,19 +1,16 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
+import { ProjectId, ProviderSessionId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   OrchestrationV2AppThreadJson,
   OrchestrationV2ProviderSessionJson,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ProviderSessionId,
-  ThreadId,
   type OrchestrationV2AppThread,
   type OrchestrationV2ProviderSession,
   type OrchestrationV2ThreadShell,
-  type TerminalSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { TerminalSummary } from "@t3tools/contracts/terminal";
 import * as Context from "effect/Context";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";

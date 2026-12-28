@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import { CalendarClockIcon, ClockIcon } from "lucide-react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useState } from "react";
 import { resolveSnoozeQuery } from "@t3tools/client-runtime/state/thread-settled";
 

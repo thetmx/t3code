@@ -7124,16 +7124,7 @@
   "ef26178bd63b5b75": "Recolhe as threads em andamento.",
   "59f956b4745a8a17": "Expande as threads em andamento.",
   "0668127573310264": "Aguardando",
-  "f060f97f8a45de7d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread aguardando"],
-        "other": [["count"], " threads aguardando"]
-      }
-    ]
-  ],
+  "f060f97f8a45de7d": [["count", "plural", { "one": [["count"], " thread aguardando"], "other": [["count"], " threads aguardando"] }]],
   "4d08aaf8bd897ff4": "Recolhe as threads aguardando.",
   "d5b7c7300bde3c23": "Expande as threads aguardando.",
   "e590a7ed65dffcee": [["count", "plural", { "one": [["count"], " thread adiada"], "other": [["count"], " threads adiadas"] }]],

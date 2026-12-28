@@ -12397,11 +12397,7 @@
   "885f8919f43700d2": "ACP machines",
   "ff74d967c7b28ab1": "Add an environment whose agent is an ACP command, for agents that work on another machine such as a cloud agent platform. It runs beside this computer's server.",
   "30743025695ef1da": ["Runs ", ["command"], " as an environment of its own."],
-  "efef742c55dd822b": [
-    "Runs ",
-    ["command"],
-    " on this computer, but this app isn't connected to it."
-  ],
+  "efef742c55dd822b": ["Runs ", ["command"], " on this computer, but this app isn't connected to it."],
   "1a2c1be01967db89": "Cloud agents",
   "26d33933131fefa5": "One per line",
   "2525295e0b575c12": "Use NAME=value on each line.",

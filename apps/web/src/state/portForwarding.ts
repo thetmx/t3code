@@ -1,4 +1,4 @@
-import type { DesktopPortForwardingStatus } from "@t3tools/contracts";
+import type { DesktopPortForwardingStatus } from "@t3tools/contracts/ipc";
 import { useSyncExternalStore } from "react";
 
 /** Desktop main's port forwarding; `null` on the web build and on desktop builds without it. */

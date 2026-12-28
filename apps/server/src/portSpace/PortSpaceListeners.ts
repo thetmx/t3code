@@ -3,7 +3,8 @@
  * Unlike port discovery it lists every listener the tunnel can reach, not only web servers.
  * @module PortSpaceListeners
  */
-import type { PortSpaceListenerList, ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PortSpaceListenerList } from "@t3tools/contracts/portSpace";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
