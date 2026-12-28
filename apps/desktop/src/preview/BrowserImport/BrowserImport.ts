@@ -1,16 +1,16 @@
-import type {
-  BrowserCookieSyncSource,
-  BrowserImportInput,
-  BrowserImportResult,
-  BrowserImportSource,
-  BrowserImportUnavailableReason,
-} from "@t3tools/contracts";
 import {
+  type BrowserCookieSyncSource,
+  type BrowserImportInput,
+  type BrowserImportResult,
+  type BrowserImportSource,
+  type BrowserImportUnavailableReason,
   BrowserImportFailureReason,
-  DEFAULT_BROWSER_PROFILE_ID,
+} from "@t3tools/contracts/browserImport";
+import { DEFAULT_BROWSER_PROFILE_ID } from "@t3tools/contracts/browserProfile";
+import {
   type ManagedPolicyDocument,
   managedPolicyDeniedMessage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/managedPolicy";
 import * as Context from "effect/Context";
 import type { Session } from "electron";
 import * as Effect from "effect/Effect";
@@ -21,7 +21,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import * as HostProcess from "@t3tools/shared/HostProcess";

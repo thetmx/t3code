@@ -1,4 +1,5 @@
-import type { DesktopPortForwardingInput, PortSpaceListener } from "@t3tools/contracts";
+import type { DesktopPortForwardingInput } from "@t3tools/contracts/ipc";
+import type { PortSpaceListener } from "@t3tools/contracts/portSpace";
 import { useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 

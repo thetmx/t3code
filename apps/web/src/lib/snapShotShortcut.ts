@@ -1,11 +1,12 @@
+import { canWhenClauseMatch } from "@t3tools/client-runtime/keybinding-when";
+import type { KeybindingShortcut, KeybindingWhenNode } from "@t3tools/contracts/keybindings";
 import {
   isModifierPairShortcut,
   snapShotModifierPairLabel,
   snapShotShortcutModifierPair,
-  type KeybindingShortcut,
   type SnapShotModifier,
   type SnapShotShortcut,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import { parseKeybindingShortcut } from "@t3tools/shared/keybindings";
 
 import { formatShortcutKeyLabel, formatShortcutLabel, shortcutConflictKey } from "../keybindings";
@@ -121,18 +122,28 @@ export function sameSnapShotShortcut(
 export function snapShotKeybindingConflict<Command extends string>(
   shortcut: SnapShotShortcut,
   keybindings: ReadonlyArray<
-    | { readonly command: Command; readonly shortcut: KeybindingShortcut }
+    | {
+        readonly command: Command;
+        readonly shortcut: KeybindingShortcut;
+        readonly whenAst?: KeybindingWhenNode | undefined;
+      }
     | {
         readonly command: Command;
         readonly chord: readonly [KeybindingShortcut, KeybindingShortcut];
+        readonly whenAst?: KeybindingWhenNode | undefined;
       }
   >,
   platform = navigator.platform,
 ): Command | null {
   if (isModifierPairShortcut(shortcut)) return null;
   const key = shortcutConflictKey(shortcut, platform);
+  const context = { isMac: isMacPlatform(platform), isDesktop: true, isWeb: false };
   // A chord claims its leader press, so the leader collides like a plain shortcut.
   const claimedKey = (binding: (typeof keybindings)[number]) =>
     shortcutConflictKey("shortcut" in binding ? binding.shortcut : binding.chord[0], platform);
-  return keybindings.find((binding) => claimedKey(binding) === key)?.command ?? null;
+  return (
+    keybindings.find(
+      (binding) => claimedKey(binding) === key && canWhenClauseMatch(binding.whenAst, context),
+    )?.command ?? null
+  );
 }

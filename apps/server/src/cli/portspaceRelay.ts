@@ -1,5 +1,6 @@
 import * as Effect from "effect/Effect";
-import { Argument, Command } from "effect/cli";
+import * as Argument from "effect/cli/Argument";
+import * as Command from "effect/cli/Command";
 
 import { PORT_RELAY_COMMAND, runPortRelay } from "../portSpace/PortRelay.ts";
 

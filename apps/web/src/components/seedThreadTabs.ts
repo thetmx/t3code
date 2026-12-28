@@ -1,4 +1,4 @@
-import type { NewThreadTab } from "@t3tools/contracts";
+import type { NewThreadTab } from "@t3tools/contracts/settings";
 import { nextTerminalId } from "@t3tools/shared/terminalLabels";
 
 /**

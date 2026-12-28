@@ -1,4 +1,6 @@
-import { linkOriginIsFenced, ProjectId, type ProjectScript, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { linkOriginIsFenced } from "@t3tools/contracts/orchestrationV2";
+import type { ProjectScript } from "@t3tools/contracts/project";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import {
@@ -26,7 +28,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
 import * as CursorWorktreeSetup from "./CursorWorktreeSetup.ts";
 import * as ProjectService from "./ProjectService.ts";
-import { cutGraphemes } from "./WorktreeSetupTracker.ts";
+import { graphemePrefix } from "@t3tools/shared/graphemes";
 
 export interface ProjectSetupScriptRunnerResultNoScript {
   readonly status: "no-script";
@@ -276,7 +278,11 @@ function wrapCommandForCompletion(
         // Parse the script at run time: a syntax error or a throw would otherwise drop the sentinel.
         // Only the script itself sees its `$?`: record it at the end of its last block, inside a named block's braces.
         // A native success leaves `$LASTEXITCODE` at 0 through a later cmdlet failure, so a zero code defers to `$?`.
-        "try { $__t3a = [scriptblock]::Create($__t3s).Ast; $__t3e = @($__t3a.EndBlock, $__t3a.ProcessBlock, $__t3a.BeginBlock) | Where-Object { $_ } | Select-Object -First 1; if ($__t3e) { $__t3s = $__t3s.Insert($__t3e.Extent.EndOffset - [int](-not $__t3e.Unnamed), [char]13 + '$global:__t3ok = $?' + [char]13) }; & ([scriptblock]::Create($__t3s)); $__t3c = if ($LASTEXITCODE) { $LASTEXITCODE } elseif ($false -eq $__t3ok) { 1 } else { 0 } } catch { $_ | Out-Host; $__t3c = 1 }",
+        // `exit` ends this shell, so a script with one that fits a Windows command line runs in a child.
+        "try { $__t3a = [scriptblock]::Create($__t3s).Ast; $__t3e = @($__t3a.EndBlock, $__t3a.ProcessBlock, $__t3a.BeginBlock) | Where-Object { $_ } | Select-Object -First 1; if ($__t3e) { $__t3s = $__t3s.Insert($__t3e.Extent.EndOffset - [int](-not $__t3e.Unnamed), [char]13 + '$global:__t3ok = $?' + [char]13) };\r" +
+          // On macOS the terminal holds a line over 1,023 bytes until the shell reads raw. PowerShell then
+          // waits for a cursor reply and garbles the line when no viewer sends one, so keep each line shorter.
+          "$__t3q = $__t3s -replace '[''\\u2018-\\u201b]', '$0$0'; if ($__t3q.Length -lt 10000 -and $__t3a.Find({ $args[0] -is [System.Management.Automation.Language.ExitStatementAst] }, $true)) { & (Get-Process -Id $PID).Path -EncodedCommand ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes('$global:LASTEXITCODE = $null; try { & ([scriptblock]::Create(''' + $__t3q + ''')) } catch { $_ | Out-Host; exit 1 }; exit $(if ($LASTEXITCODE) { $LASTEXITCODE } elseif ($false -eq $global:__t3ok) { 1 } else { 0 })'))) } else { & ([scriptblock]::Create($__t3s)) }; $__t3c = if ($LASTEXITCODE) { $LASTEXITCODE } elseif ($false -eq $__t3ok) { 1 } else { 0 } } catch { $_ | Out-Host; $__t3c = 1 }",
         `Write-Host "${sentinel}$__t3c"`,
       ].join("; ");
     }
@@ -379,7 +385,7 @@ export const make = Effect.gen(function* () {
           ) {
             return Effect.void;
           }
-          return input.onOutputLine(cutGraphemes(cleaned, OUTPUT_LINE_MAX_LENGTH));
+          return input.onOutputLine(graphemePrefix(cleaned, OUTPUT_LINE_MAX_LENGTH));
         });
 
       const unsubscribe = yield* terminalManager.subscribe((event) => {
@@ -629,9 +635,6 @@ export const make = Effect.gen(function* () {
             onOutputLine: observe.onOutputLine,
           })
         : undefined;
-    const releaseTerminal = terminalManager
-      .close({ threadId: input.threadId, terminalId })
-      .pipe(Effect.ignore);
     const releaseOnFailure = observe?.releaseOnFailure === true;
     const releaseOnBlockingFailure = releaseOnFailure && script.async === false;
 
@@ -697,6 +700,13 @@ export const make = Effect.gen(function* () {
         }),
       ),
     );
+    const releaseTerminal = terminalManager
+      .close({
+        threadId: input.threadId,
+        terminalId,
+        ...(shellPid === null ? {} : { expectedPid: shellPid }),
+      })
+      .pipe(Effect.ignore);
 
     // Return once the terminal exists so callers can show it while a startup prompt waits.
     // PowerShell and cmd have no line-editor signal.
@@ -754,25 +764,40 @@ export const make = Effect.gen(function* () {
     const completion = observed?.completion.pipe(
       Effect.tap(({ exitCode }) => {
         if (exitCode !== 0) return releaseOnBlockingFailure ? releaseTerminal : Effect.void;
+        if (shellPid === null) return Effect.void;
         // Nothing closes a settle shell later, so a prompt hook still running (a git prompt)
         // must not fail an idle check and leave it holding the settled worktree.
         if (trigger === "settle") {
-          return terminalManager.close({ threadId: input.threadId, terminalId }).pipe(
-            Effect.catch((error) =>
-              Effect.logWarning("failed to close settle script terminal", {
-                ...errorContext,
-                terminalId,
-                error: error.message,
-              }),
-            ),
-          );
+          return terminalManager
+            .close({ threadId: input.threadId, terminalId, expectedPid: shellPid })
+            .pipe(
+              Effect.catch((error) =>
+                Effect.logWarning("failed to close settle script terminal", {
+                  ...errorContext,
+                  terminalId,
+                  error: error.message,
+                }),
+              ),
+            );
         }
-        return terminalManager.closeIdle({ threadId: input.threadId, terminalId });
+        return terminalManager.closeIdle({
+          threadId: input.threadId,
+          terminalId,
+          expectedPid: shellPid,
+        });
       }),
       Effect.onInterrupt(() =>
         Fiber.interrupt(commandWriter).pipe(
           Effect.andThen(Effect.sync(() => readiness.unsubscribe())),
-          Effect.andThen(terminalManager.close({ threadId: input.threadId, terminalId })),
+          Effect.andThen(
+            shellPid === null
+              ? Effect.void
+              : terminalManager.close({
+                  threadId: input.threadId,
+                  terminalId,
+                  expectedPid: shellPid,
+                }),
+          ),
           Effect.ignore,
         ),
       ),

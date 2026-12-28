@@ -1,4 +1,5 @@
-import type { DiscoveredLocalServer, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { DiscoveredLocalServer } from "@t3tools/contracts/preview";
 import { isLoopbackHost } from "@t3tools/shared/preview";
 
 import { resolveDiscoveredServerUrl } from "~/browser/browserTargetResolver";

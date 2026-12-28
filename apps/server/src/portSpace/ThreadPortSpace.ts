@@ -5,7 +5,7 @@
  * @module ThreadPortSpace
  */
 
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type PortSpaceSpawn,
   type PortSpaceSpawnInput,

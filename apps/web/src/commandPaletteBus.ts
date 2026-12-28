@@ -1,14 +1,13 @@
-import type {
-  EnvironmentId,
-  EnvironmentMachineKind,
-  PullRequestLinkedThreadsResult,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { PullRequestLinkedThreadsResult } from "@t3tools/contracts/pullRequest";
 
 import type { DraftId } from "./composerDraftStore";
 import {
   dispatchCommandPalette,
   isCommandPaletteMounted,
   isCommandPalettePopupMounted,
+  useCommandPaletteStore,
 } from "./commandPaletteStore";
 
 export interface CommandPaletteLinkedThreads {
@@ -78,5 +77,8 @@ export function openCommandPalette(detail: CommandPaletteOpenDetail = {}): void 
  * in the main window only, so it never covers `view` when that is a thread pop-out.
  */
 export function isCommandPaletteOpen(view?: Window): boolean {
-  return (view === undefined || view === window) && isCommandPalettePopupMounted();
+  return (
+    (view === undefined || view === window) &&
+    (useCommandPaletteStore.getState().open || isCommandPalettePopupMounted())
+  );
 }

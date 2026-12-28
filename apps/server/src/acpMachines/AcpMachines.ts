@@ -10,13 +10,15 @@ import {
   type AcpMachineConfig,
   AcpMachineError,
   AcpMachineId,
+} from "@t3tools/contracts/acpMachines";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import {
   defaultInstanceIdForDriver,
-  EnvironmentId,
   ProviderDriverKind,
   ProviderInstanceConfigMap,
   ProviderInstanceId,
-  type ServerSettings as ServerSettingsType,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import type { ServerSettings as ServerSettingsType } from "@t3tools/contracts/settings";
 import { spawnAndCollect } from "@t3tools/provider-core/server/snapshotProbe";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as HostProcess from "@t3tools/shared/HostProcess";

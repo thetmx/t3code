@@ -3,7 +3,7 @@ import type {
   VcsCreateWorktreeInput,
   VcsCreateWorktreeResult,
   VcsRemoveWorktreeInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/git";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
@@ -159,7 +159,8 @@ const make = Effect.gen(function* () {
       "WorktreeManager.createWorktree",
       input.cwd,
     );
-    if (yield* reuseEnabled) {
+    // An early worktree is held and dropped by the driver, so a claimed standby would leak.
+    if (!input.ahead && (yield* reuseEnabled)) {
       const reused = yield* claimStandby(input, options);
       if (reused !== null) return reused;
     }

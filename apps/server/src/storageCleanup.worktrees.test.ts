@@ -1,19 +1,17 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
+import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
+import { ProjectId, ProviderSessionId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   OrchestrationV2AppThreadJson,
   OrchestrationV2ProviderSessionJson,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ProviderSessionId,
-  ThreadId,
   type OrchestrationV2AppThread,
   type OrchestrationV2ProviderSession,
   type OrchestrationV2ThreadShell,
-  type TerminalSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { TerminalSummary } from "@t3tools/contracts/terminal";
 import * as Context from "effect/Context";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
@@ -33,6 +31,7 @@ import * as ThreadManagement from "./orchestration-v2/ThreadManagementService.ts
 import * as WorktreeManager from "./git/WorktreeManager.ts";
 import * as WorktreePool from "./git/WorktreePool.ts";
 import { CodexProviderCapabilities } from "./orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import * as EventSink from "./orchestration-v2/EventSink.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import * as ProjectionStore from "./orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
@@ -41,6 +40,7 @@ import * as SqlitePersistence from "./persistence/Sqlite.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
 import * as PendingSettleScripts from "./orchestration-v2/PendingSettleScripts.ts";
+import * as ThreadCommandExecutor from "./orchestration-v2/ThreadCommandExecutor.ts";
 import * as TerminalManager from "./terminal/Manager.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 import * as VcsDriverRegistry from "./vcs/VcsDriverRegistry.ts";
@@ -271,6 +271,9 @@ const sweepWorktree = (options: {
           close: (id) => Effect.sync(() => closedSessions.push(id)),
         }),
         Layer.mock(TaskFolders.TaskFolders)({ find: () => Effect.succeed(null) }),
+        Layer.mock(EventSink.EventSinkV2)({ write: () => Effect.succeed([]) }),
+        IdAllocator.layer,
+        ThreadCommandExecutor.layer,
       );
       const context = yield* Layer.build(StorageCleanup.layer).pipe(Effect.provide(fakes));
       const cleanup = Context.get(context, StorageCleanup.StorageCleanup);

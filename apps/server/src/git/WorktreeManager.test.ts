@@ -4,7 +4,7 @@ import {
   GitCommandError,
   type VcsCreateWorktreeInput,
   type VcsRemoveWorktreeInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/git";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -444,6 +444,19 @@ it.effect("skips a standby worktree whose directory is gone", () => {
     yield* launch("feature/next");
     assert.deepEqual(claimedFrom(harness), [parkedOf(present)]);
     assert.deepEqual(yield* standbyPaths, []);
+  }).pipe(Effect.provide(harness.layer));
+});
+
+it.effect("leaves standby worktrees alone when creating one ahead of the next thread", () => {
+  const harness = makeHarness();
+  return Effect.gen(function* () {
+    const path = yield* makeDir;
+    yield* release(path);
+
+    yield* launch("feature/next", { ahead: true });
+    assert.deepEqual(claimedFrom(harness), []);
+    assert.equal(harness.createWorktree.mock.calls.length, 1);
+    assert.deepEqual(yield* standbyPaths, [parkedOf(path)]);
   }).pipe(Effect.provide(harness.layer));
 });
 

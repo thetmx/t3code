@@ -1,17 +1,17 @@
 // oxlint-disable effecttsgo/node-builtin-import -- The route is an HTTP upgrade into raw sockets, so the tests drive a real server with real sockets.
-import { NodeHttpServer } from "@effect/platform-node";
+import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import { describe, expect, it } from "@effect/vitest";
 import {
   AuthOrchestrationReadScope,
-  AuthSessionId,
   AuthTerminalOperateScope,
-  PORT_SPACE_TUNNEL_PATH,
   type AuthEnvironmentScope,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import { AuthSessionId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { PORT_SPACE_TUNNEL_PATH } from "@t3tools/contracts/preview";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { HttpRouter, HttpServer } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServer from "effect/http/HttpServer";
 import * as NodeHttp from "node:http";
 import * as NodeNet from "node:net";
 

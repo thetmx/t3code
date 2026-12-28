@@ -4,10 +4,10 @@
  * cookie sessions included. A ticket lives five minutes server-side and is session-bound, so
  * one covers every tunnel opened with it.
  */
-import { PORT_SPACE_TUNNEL_PATH } from "@t3tools/contracts";
+import { PORT_SPACE_TUNNEL_PATH } from "@t3tools/contracts/preview";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
-import type { HttpClient } from "effect/http";
+import type * as HttpClient from "effect/http/HttpClient";
 
 import * as RemoteEnvironmentAuthorization from "../authorization/service.ts";
 import type { PreparedConnection } from "../connection/model.ts";

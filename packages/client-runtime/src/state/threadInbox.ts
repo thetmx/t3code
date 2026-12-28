@@ -14,6 +14,7 @@ type WorkingThreadInput = Pick<
   | "hasPendingApprovals"
   | "hasPendingUserInput"
   | "pendingSubagentRequest"
+  | "pendingGuestMessageCount"
   | "interactionMode"
   | "latestRun"
   | "runtime"
@@ -40,6 +41,12 @@ function needsUser(thread: WorkingThreadInput): boolean {
     it. Approvals, questions (its own or a subagent's), plan prompts, and
     failures stay in the inbox. */
 export function isThreadWorking(thread: WorkingThreadInput): boolean {
+  if ((thread.pendingGuestMessageCount ?? 0) > 0) return false;
+  return isThreadRunWorking(thread);
+}
+
+/** Like `isThreadWorking`, but a pending guest request does not pause the run itself. */
+export function isThreadRunWorking(thread: WorkingThreadInput): boolean {
   if (
     thread.remoteWorking &&
     !thread.hasPendingApprovals &&
@@ -54,7 +61,11 @@ export function isThreadWorking(thread: WorkingThreadInput): boolean {
 /** Threads that stopped but will come back without the user: background work that wakes the
     agent. Clients with only a Working section fold them there through `isThreadWorking`. */
 export function isThreadWaiting(thread: WorkingThreadInput): boolean {
-  return thread.runtime?.status === "idle" && !needsUser(thread);
+  return (
+    thread.runtime?.status === "idle" &&
+    (thread.pendingGuestMessageCount ?? 0) === 0 &&
+    !needsUser(thread)
+  );
 }
 
 /**

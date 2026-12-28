@@ -1,18 +1,19 @@
 import {
   STATIC_KEYBINDING_COMMANDS,
-  type ClientSettings,
   type KeybindingCommand,
   type KeybindingShortcut,
   type KeybindingWhenNode,
   type ResolvedKeybindingRule,
   type ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/keybindings";
+import type { ClientSettings } from "@t3tools/contracts/settings";
 import {
   DEFAULT_RESOLVED_KEYBINDINGS,
   createKeybindingShortcutMatcher,
   ctrlShiftPunctuationKey,
   isChordLeaderShortcut,
   duplicateSymbolLetterKey,
+  normalizeEventKey,
   parseKeybindingShortcut,
   parseKeybindingWhenExpression,
   US_SHIFTED_TO_UNSHIFTED_KEYS,
@@ -29,7 +30,7 @@ import {
   shortcutForContext,
   shortcutKeyFromEvent,
 } from "../../keybindings";
-import { getKeyboardLayoutMap } from "../../keyboardLayout";
+import { getKeyboardLayoutMap } from "@t3tools/shared/keyboardLayout";
 import { isMacPlatform } from "../../lib/utils";
 import { METRIC_OPTIONS, WINDOW_OPTIONS } from "../usage/usageShortcuts";
 
@@ -497,10 +498,18 @@ export function filterKeybindingRows(
   if (textQuery.length === 0) return rows;
   if (textQuery === "+") {
     return rows.filter(
-      (row) => row.binding && "shortcut" in row.binding && row.binding.shortcut.key === "+",
+      (row) =>
+        !row.isUnassigned &&
+        row.binding &&
+        "shortcut" in row.binding &&
+        row.binding.shortcut.key === "+",
     );
   }
   const matches = (text: string) => foldSearchText(text).includes(textQuery);
+  const matchesUnassigned = matches(
+    resolve(msg({ context: "keyboard shortcut with no key assigned" })`Unassigned`),
+  );
+  const matchesAlways = matches(resolve(msg("Always")));
   const shortcutTokens = textQuery
     .replace(/[⌘⌃⌥⇧]/g, " $& ")
     .split(/[+\s]+/)
@@ -512,13 +521,17 @@ export function filterKeybindingRows(
     return (
       matches(row.command) ||
       matches(commandLabel(row.command, resolve)) ||
-      matches(row.key) ||
-      // The row shows the platform label ("Ctrl+K"), not the stored "mod+k".
-      (row.binding !== null &&
-        (matches(formatBindingLabel(row.binding, platform)) ||
-          ("shortcut" in row.binding &&
-            shortcutMatchesQuery(row.binding.shortcut, shortcutTokens, platform)))) ||
-      matches(row.when) ||
+      // An unassigned row hides its old shortcut and condition, so neither may match.
+      (row.isUnassigned
+        ? matchesUnassigned
+        : matches(row.key) ||
+          matches(row.when) ||
+          (!row.when && matchesAlways) ||
+          // The row shows the platform label ("Ctrl+K"), not the stored "mod+k".
+          (row.binding !== null &&
+            (matches(formatBindingLabel(row.binding, platform)) ||
+              ("shortcut" in row.binding &&
+                shortcutMatchesQuery(row.binding.shortcut, shortcutTokens, platform))))) ||
       matches(row.source) ||
       (row.source !== "Default" && matches(resolve(KEYBINDING_SOURCE_LABELS[row.source])))
     );
@@ -579,9 +592,15 @@ export function buildKeybindingCommandOptions(
   for (const binding of keybindings) {
     commands.add(binding.command);
   }
-  return [...commands].toSorted((left, right) =>
-    compareCommands(left, right, (command) => commandLabel(command, resolve)),
-  );
+  const labels = new Map<KeybindingCommand, string>();
+  const label = (command: KeybindingCommand) => {
+    const cached = labels.get(command);
+    if (cached !== undefined) return cached;
+    const text = commandLabel(command, resolve);
+    labels.set(command, text);
+    return text;
+  };
+  return [...commands].toSorted((left, right) => compareCommands(left, right, label));
 }
 
 const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
@@ -732,7 +751,7 @@ function recordedLayoutShortcutKey(
   const letterKey = duplicateSymbolLetterKey(event, getKeyboardLayoutMap());
   if (letterKey) return letterKey;
   const physicalKey = shortcutKeyFromEvent(event, platform);
-  const layoutKey = ctrlShiftPunctuationKey(event) ?? event.key.toLowerCase();
+  const layoutKey = ctrlShiftPunctuationKey(event) ?? normalizeEventKey(event.key);
   if (layoutKey.length !== 1 || (event.altKey && isMacPlatform(platform))) return physicalKey;
   // A non-Latin letter (Cyrillic, Greek, ...) stops matching once the user switches to a Latin layout.
   if (/^\p{L}$/u.test(layoutKey) && !/\p{Script=Latin}/u.test(layoutKey)) {
