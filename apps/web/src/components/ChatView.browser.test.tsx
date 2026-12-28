@@ -1867,7 +1867,12 @@ it("opening the sidebar sheet with its shortcut closes the composer model picker
     [Symbol.asyncDispose]: () => page.viewport(viewport.width, viewport.height),
   };
   const thread = threadWithHistory("thread-65493", 1);
-  using _environment = installFakeEnvironment([thread]);
+  // The fork's `ctrl+b l` chord leader shadows mod+b where mod is ctrl.
+  using _environment = installFakeEnvironment([thread], {
+    keybindings: DEFAULT_RESOLVED_KEYBINDINGS.filter(
+      (binding) => binding.command !== "thread.last",
+    ),
+  });
   await page.viewport(700, 800);
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
   await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();

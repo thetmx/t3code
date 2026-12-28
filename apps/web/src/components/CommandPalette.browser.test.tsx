@@ -92,7 +92,7 @@ function setupThreadWithLinkedPullRequest() {
       },
     ],
   });
-  setup({ threads: [thread], activeThread: thread });
+  setup({ threadsOnly: false, threads: [thread], activeThread: thread });
 }
 
 function makeProject(title: string): Project {
@@ -349,7 +349,11 @@ describe("CommandPalette open intents", () => {
     },
   ])("Enter before the rows follow the text $name", async (row) => {
     const { settled = "", text, hover, opens } = row;
-    setup({ projects: [makeProject("server")], threads: makeSearchableThreads(20) });
+    setup({
+      threadsOnly: false,
+      projects: [makeProject("server")],
+      threads: makeSearchableThreads(20),
+    });
     await using screen = await render(<CommandPalette>{null}</CommandPalette>);
     openCommandPalette({ query: settled });
     const oldRow = page.getByRole("option", { name: hover ?? /New thread in server/ });
