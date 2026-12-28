@@ -5,7 +5,6 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   buildReviewSubmission,
   toPullRequestSummary,
-  pullRequestSummaryChecksTruncated,
   referenceSearchQuery,
   toRepositoryReferences,
   toPullRequestWatchFingerprint,
@@ -1291,8 +1290,14 @@ describe("batched pull request summaries", () => {
       },
     },
   });
-  const rollup = (nodes: ReadonlyArray<Record<string, unknown>>, hasNextPage = false) => ({
-    nodes: [{ commit: { statusCheckRollup: { contexts: { nodes, pageInfo: { hasNextPage } } } } }],
+  const rollup = (
+    state: string,
+    nodes: ReadonlyArray<Record<string, unknown>>,
+    hasNextPage = false,
+  ) => ({
+    nodes: [
+      { commit: { statusCheckRollup: { state, contexts: { nodes, pageInfo: { hasNextPage } } } } },
+    ],
   });
   const summary = (fields: Record<string, unknown>) => ({
     number: 7,
@@ -1312,31 +1317,28 @@ describe("batched pull request summaries", () => {
     baseRefName: "main",
     author: { __typename: "Bot", login: "renovate", avatarUrl: "https://a/r.png" },
     latestReviews: { nodes: [] },
-    commits: rollup([{ __typename: "CheckRun", ...finished("test", "FAILURE") }]),
+    latestOpinionatedReviews: { nodes: [] },
+    commits: rollup("FAILURE", [{ __typename: "CheckRun", ...finished("test", "FAILURE") }]),
     ...fields,
   });
+  const checksState = (commits: ReturnType<typeof rollup>) =>
+    toPullRequestSummary(decodeSummary(summary({ commits }))).checksState;
+  const policyBot = {
+    __typename: "StatusContext",
+    context: "policy-bot: main",
+    state: "PENDING",
+  };
+  const build = { __typename: "CheckRun", ...finished("build", "SUCCESS") };
 
-  it("rolls checks up from their names so policy-bot cannot hold a pull request pending", () => {
-    const policyBot = {
-      __typename: "StatusContext",
-      context: "policy-bot: main",
-      state: "PENDING",
-    };
-    const checksState = (nodes: ReadonlyArray<Record<string, unknown>>) =>
-      toPullRequestSummary(decodeSummary(summary({ commits: rollup(nodes) }))).checksState;
-
-    expect(
-      checksState([{ __typename: "CheckRun", ...finished("build", "SUCCESS") }, policyBot]),
-    ).toBe("passing");
-    expect(checksState([policyBot])).toBeNull();
+  it("recounts a pending verdict from the checks so policy-bot cannot hold it pending", () => {
+    expect(checksState(rollup("PENDING", [build, policyBot]))).toBe("passing");
+    expect(checksState(rollup("PENDING", [policyBot]))).toBeNull();
+    expect(checksState(rollup("FAILURE", [build, policyBot]))).toBe("failing");
   });
 
-  it("says when the checks did not fit in one page", () => {
-    const nodes = [{ __typename: "CheckRun", ...finished("build", "SUCCESS") }];
-    expect(
-      pullRequestSummaryChecksTruncated(decodeSummary(summary({ commits: rollup(nodes, true) }))),
-    ).toBe(true);
-    expect(pullRequestSummaryChecksTruncated(decodeSummary(summary({})))).toBe(false);
+  it("leaves a pending verdict whose checks did not fit in one page to the full read", () => {
+    expect(checksState(rollup("PENDING", [build, policyBot], true))).toBeUndefined();
+    expect(checksState(rollup("SUCCESS", [build], true))).toBe("passing");
   });
 });
 

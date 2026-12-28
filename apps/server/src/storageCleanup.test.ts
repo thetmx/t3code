@@ -3245,23 +3245,7 @@ describe("storage cleanup reports and local file policies", () => {
               ...(forceWithTerminal ? { settledOverride: "settled" as const } : {}),
             }),
           ]);
-          if (forceWithTerminal) {
-            yield* fixture.setTerminals([
-              {
-                threadId: ThreadId.make("thread-1"),
-                terminalId: "terminal-1",
-                cwd: folder,
-                worktreePath: folder,
-                status: "running",
-                pid: 1,
-                exitCode: null,
-                exitSignal: null,
-                hasRunningSubprocess: false,
-                label: "Terminal",
-                updatedAt: DateTime.formatIso(at(0)),
-              },
-            ]);
-          }
+          if (forceWithTerminal) yield* fixture.openTerminal({ cwd: folder, worktreePath: folder });
           const report = yield* fixture.service.runNow;
           expect(
             report.entries.map(({ path, outcome, reason }) => ({ path, outcome, reason })),

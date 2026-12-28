@@ -32,8 +32,6 @@ import * as HostPowerMonitor from "../background/HostPowerMonitor.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";
-import * as WorktreeManager from "../git/WorktreeManager.ts";
-import * as WorktreePool from "../git/WorktreePool.ts";
 import { ClaudeProviderCapabilities } from "../orchestration-v2/Adapters/ClaudeAdapter.ts";
 import * as CommandReceiptStore from "../orchestration-v2/CommandReceiptStore.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
@@ -342,18 +340,13 @@ const makeHarness = (options: HarnessOptions = {}) => {
           Effect.succeed(options.currentBranch === undefined ? "dev" : options.currentBranch),
         prepareWorktreeCheckout: () => Effect.succeed(Effect.succeed(null)),
         fetchWorktreeBaseCommit,
+        createWorktree,
         removeWorktree,
         deleteLocalBranch,
         ...options.git,
       }),
     ),
   );
-  const layerWrappedWorktreeManager = Layer.effect(
-    WorktreeManager.WorktreeManager,
-    Effect.map(WorktreeManager.WorktreeManager, (real) =>
-      WorktreeManager.WorktreeManager.of({ ...real, createWorktree }),
-    ),
-  ).pipe(Layer.provide(WorktreeManager.layer.pipe(Layer.provide(WorktreePool.layer))));
   const layerWrappedSetupRunner = Layer.effect(
     ProjectSetupScriptRunner.ProjectSetupScriptRunner,
     Effect.map(ProjectSetupScriptRunner.ProjectSetupScriptRunner, (real) =>
@@ -388,7 +381,6 @@ const makeHarness = (options: HarnessOptions = {}) => {
     Layer.provide(layerSeed),
     Layer.provide(layerWrappedThreads),
     Layer.provide(layerWrappedGit),
-    Layer.provide(layerWrappedWorktreeManager),
     Layer.provide(layerWrappedSetupRunner),
     Layer.provide(layerVcsBroadcaster),
     Layer.provideMerge(layerSupport),
@@ -444,7 +436,8 @@ describe("t3_worktree_handoff", () => {
         path: "/worktrees/project/feature/late",
         force: true,
       });
-      expect(harness.runForThread).not.toHaveBeenCalled();
+      // Setup finishes before the binding, which is where the takeover is found.
+      expect(harness.runForThread).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -627,7 +620,7 @@ describe("t3_worktree_handoff", () => {
     });
   });
 
-  it.effect("waits for a blocking setup script before binding and queueing the continuation", () =>
+  it.effect("waits for a blocking setup script before binding the thread", () =>
     Effect.gen(function* () {
       const started = yield* Deferred.make<void>();
       const release = yield* Deferred.make<void>();
@@ -638,10 +631,7 @@ describe("t3_worktree_handoff", () => {
       });
 
       const fiber = yield* Effect.forkChild(
-        runHandoff(harness, {
-          branch: "feature/blocking-setup",
-          continuationPrompt: "Keep going.",
-        }),
+        runHandoff(harness, { branch: "feature/blocking-setup" }),
       );
       yield* Deferred.await(started);
       expect(harness.dispatch).not.toHaveBeenCalled();
@@ -649,7 +639,6 @@ describe("t3_worktree_handoff", () => {
       yield* Deferred.succeed(release, undefined);
       const result = yield* Fiber.join(fiber);
       expect(result.setupScript).toMatchObject({ status: "started", scriptName: "Setup" });
-      expect(result.continuation).toEqual({ status: "scheduled", delivery: "queued" });
       expect(harness.dispatch).toHaveBeenCalledTimes(1);
       expect(harness.removeWorktree).not.toHaveBeenCalled();
     }),
@@ -662,12 +651,8 @@ describe("t3_worktree_handoff", () => {
         setupGate: Deferred.make<void>().pipe(Effect.flatMap(Deferred.await)),
       });
 
-      const result = yield* runHandoff(harness, {
-        branch: "feature/async-setup",
-        continuationPrompt: "Keep going.",
-      });
+      const result = yield* runHandoff(harness, { branch: "feature/async-setup" });
       expect(result.setupScript).toMatchObject({ status: "started" });
-      expect(result.continuation).toEqual({ status: "scheduled", delivery: "queued" });
       expect(harness.setupCompleted).not.toHaveBeenCalled();
     }),
   );
@@ -675,12 +660,7 @@ describe("t3_worktree_handoff", () => {
   it.effect("rolls the worktree back when a blocking setup script exits non-zero", () => {
     const harness = makeHarness({ setupScript: "exits-nonzero" });
     return Effect.gen(function* () {
-      const exit = yield* Effect.exit(
-        runHandoff(harness, {
-          branch: "feature/setup-exits",
-          continuationPrompt: "Keep going.",
-        }),
-      );
+      const exit = yield* Effect.exit(runHandoff(harness, { branch: "feature/setup-exits" }));
       expectTypedFailure(exit, { _tag: "WorktreeMcpFailure", code: "operation_failed" });
       expect(harness.dispatch).not.toHaveBeenCalled();
       expect(harness.removeWorktree).toHaveBeenCalledTimes(1);
