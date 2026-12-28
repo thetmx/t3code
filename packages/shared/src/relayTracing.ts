@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Tracer from "effect/Tracer";
-import type { HttpClient } from "effect/http";
+import type * as HttpClient from "effect/http/HttpClient";
 
 export interface RelayClientTracingConfig {
   readonly tracesUrl: string;
@@ -64,12 +64,22 @@ export const withLocalTracing = <A, E, R>(effect: Effect.Effect<A, E, R>): Effec
     ),
   );
 
+export interface RelayTracingConsent {
+  readonly current: () => number | null;
+  readonly update: () => void;
+}
+
+// Relay tracing is removed in this fork, so consent is never granted.
+export function makeConsent(_isAllowed: () => boolean): RelayTracingConsent {
+  return { current: () => null, update: () => {} };
+}
+
 // Relay tracing is removed in this fork: no exporter is built, so relay spans never leave the
 // machine. The signature stays so upstream call sites keep compiling.
 export function layer(
   _config: RelayClientTracingConfig | null,
   _resource: RelayClientTracingResource,
-  _options?: { readonly isEnabled?: () => boolean },
+  _options?: { readonly consent?: RelayTracingConsent },
 ): Layer.Layer<never, never, HttpClient.HttpClient> {
   return Layer.succeed(RelayClientTracer, Option.none());
 }

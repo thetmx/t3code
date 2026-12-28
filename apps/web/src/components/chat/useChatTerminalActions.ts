@@ -11,14 +11,10 @@ import type { selectThreadTerminalUiState } from "../../terminalUiStateStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useThreadTerminalActions } from "../terminal/useThreadTerminalActions";
 import { getTerminalLabel } from "@t3tools/shared/terminalLabelsCopy";
-import {
-  AuthTerminalReadScope,
-  AuthTerminalOperateScope,
-  type EnvironmentId,
-  type ProjectScript,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthTerminalReadScope, AuthTerminalOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ProjectScript } from "@t3tools/contracts/project";
 import { projectScriptTerminalInput } from "@t3tools/shared/projectScripts";
 import { type SetStateAction } from "react";
 import {
@@ -26,6 +22,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { MAX_TERMINALS_PER_GROUP } from "../../types";
+import { startPanelOpen } from "../../rightPanelStore";
 import { openUrlInPreview } from "../../browser/openFileInPreview";
 import { isPreviewAvailableFor } from "../../browser/previewRuntime";
 import { resolveDiscoveredServerUrl } from "../../browser/browserTargetResolver";
@@ -245,6 +242,7 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       return;
     }
 
+    const openPanel = startPanelOpen();
     const launched = terminalActions.launchTerminal({
       // The drawer opens with the target already placed: opening it empty would claim
       // DEFAULT_THREAD_TERMINAL_ID, which a right-panel terminal may already own.
@@ -262,15 +260,15 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
     if (!launched) return;
     const targetTerminalId = launched.terminalId;
     focusTerminal(activeThreadRef, targetTerminalId);
+    const reportFailure = (error?: unknown) =>
+      setThreadError(
+        activeThreadId,
+        thrownErrorMessage(error, m) ?? m(msg`Failed to run script "${{ name: script.name }}".`),
+      );
     const openResult = await launched.result;
     if (openResult._tag === "Failure") {
-      if (!isAtomCommandInterrupted(openResult)) {
-        const error = squashAtomCommandFailure(openResult);
-        setThreadError(
-          activeThreadId,
-          thrownErrorMessage(error, m) ?? m(msg`Failed to run script "${{ name: script.name }}".`),
-        );
-      }
+      if (!isAtomCommandInterrupted(openResult))
+        reportFailure(squashAtomCommandFailure(openResult));
       return;
     }
 
@@ -279,16 +277,12 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       options?.shellHistory === "preserve"
         ? `${script.command}\r`
         : projectScriptTerminalInput(script.command),
+      reportFailure,
     );
     if (!writeResult) return;
     if (writeResult._tag === "Failure") {
-      if (!isAtomCommandInterrupted(writeResult)) {
-        const error = squashAtomCommandFailure(writeResult);
-        setThreadError(
-          activeThreadId,
-          thrownErrorMessage(error, m) ?? m(msg`Failed to run script "${{ name: script.name }}".`),
-        );
-      }
+      if (!isAtomCommandInterrupted(writeResult))
+        reportFailure(squashAtomCommandFailure(writeResult));
       return;
     }
     if (
@@ -304,6 +298,7 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
           readPortSpacesEnabled(activeThreadRef.environmentId),
         ),
         openPreview,
+        openPanel,
       });
       if (previewResult._tag === "Failure" && !isAtomCommandInterrupted(previewResult)) {
         const error = squashAtomCommandFailure(previewResult);
