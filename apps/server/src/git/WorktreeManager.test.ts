@@ -447,6 +447,19 @@ it.effect("skips a standby worktree whose directory is gone", () => {
   }).pipe(Effect.provide(harness.layer));
 });
 
+it.effect("leaves standby worktrees alone when creating one ahead of the next thread", () => {
+  const harness = makeHarness();
+  return Effect.gen(function* () {
+    const path = yield* makeDir;
+    yield* release(path);
+
+    yield* launch("feature/next", { ahead: true });
+    assert.deepEqual(claimedFrom(harness), []);
+    assert.equal(harness.createWorktree.mock.calls.length, 1);
+    assert.deepEqual(yield* standbyPaths, [parkedOf(path)]);
+  }).pipe(Effect.provide(harness.layer));
+});
+
 it.effect("hands each standby worktree to exactly one concurrent launch", () => {
   const harness = makeHarness();
   return Effect.gen(function* () {

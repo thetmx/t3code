@@ -159,7 +159,8 @@ const make = Effect.gen(function* () {
       "WorktreeManager.createWorktree",
       input.cwd,
     );
-    if (yield* reuseEnabled) {
+    // An early worktree is held and dropped by the driver, so a claimed standby would leak.
+    if (!input.ahead && (yield* reuseEnabled)) {
       const reused = yield* claimStandby(input, options);
       if (reused !== null) return reused;
     }
