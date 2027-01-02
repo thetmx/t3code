@@ -489,3 +489,23 @@ it.effect("refuses to create or remove worktrees outside a git repository", () =
     assert.equal(harness.removeWorktree.mock.calls.length, 0);
   }).pipe(Effect.provide(harness.layer));
 });
+
+it.effect("leaves standby worktrees alone when a launch whose checkout failed is retried", () => {
+  const harness = makeHarness();
+  return Effect.gen(function* () {
+    const manager = yield* WorktreeManager.WorktreeManager;
+    const create = manager.createWorktree(
+      { cwd: repo, refName: "main", newRefName: "feature/hook", path: null },
+      { launchId: "launch-1" },
+    );
+    harness.createWorktree.mockReturnValueOnce(Effect.fail(gitFailure("createWorktree")) as never);
+    yield* Effect.flip(create);
+    yield* release(yield* makeDir);
+
+    // The driver resumes the checkout that launch left, which a claimed standby would strand.
+    yield* create;
+    assert.lengthOf(claimedFrom(harness), 0);
+    yield* create;
+    assert.lengthOf(claimedFrom(harness), 1);
+  }).pipe(Effect.scoped, Effect.provide(harness.layer));
+});

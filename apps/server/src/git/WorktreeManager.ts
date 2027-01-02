@@ -43,13 +43,12 @@ export class WorktreeManager extends Context.Service<
       options?: GitVcsDriver.CreateWorktreeOptions,
     ) => Effect.Effect<VcsCreateWorktreeResult, GitCommandError>;
     /**
-     * Parks the worktree when `reuse` is set and reuse is enabled, otherwise removes it. Parking
-     * vacates the path, so a thread that still records it recreates the checkout on resume.
-     * Without `force` a dirty worktree is removed the plain way, which git refuses; a worktree
-     * git cannot move, such as one with submodules, is removed the plain way as well.
+     * Parks the worktree when `reuse` is set and reuse is on, otherwise removes it. Git refuses a
+     * dirty one without `force`. One Git cannot move, such as with submodules, or with `headState`,
+     * which only a plain removal checks, is never parked.
      */
     readonly removeWorktree: (
-      input: VcsRemoveWorktreeInput,
+      input: VcsRemoveWorktreeInput & { readonly headState?: string | undefined },
     ) => Effect.Effect<void, GitCommandError>;
     /**
      * Removes standby worktrees past their time or count limit, or all of them
@@ -85,6 +84,9 @@ const make = Effect.gen(function* () {
         Effect.logWarning("failed to queue standby worktree for removal", { path, error }),
       ),
     );
+
+  // The driver may have kept the checkout of a launch that failed, for its retry to resume.
+  const failedLaunches = new Set<string>();
 
   const sweepLock = yield* Semaphore.make(1);
   const sweep = sweepLock
@@ -160,11 +162,15 @@ const make = Effect.gen(function* () {
       input.cwd,
     );
     // An early worktree is held and dropped by the driver, so a claimed standby would leak.
-    if (!input.ahead && (yield* reuseEnabled)) {
+    const launchId = options?.launchId ?? "";
+    if (!input.ahead && !failedLaunches.has(launchId) && (yield* reuseEnabled)) {
       const reused = yield* claimStandby(input, options);
       if (reused !== null) return reused;
     }
-    return yield* git.createWorktree(input, options);
+    return yield* git.createWorktree(input, options).pipe(
+      Effect.tap(() => Effect.sync(() => failedLaunches.delete(launchId))),
+      Effect.tapError(() => Effect.sync(() => launchId !== "" && failedLaunches.add(launchId))),
+    );
   });
 
   /** False when the worktree could not be moved aside and is still at `input.path`. */
@@ -196,7 +202,7 @@ const make = Effect.gen(function* () {
       "WorktreeManager.removeWorktree",
       input.cwd,
     );
-    if (input.reuse === true && (yield* reuseEnabled)) {
+    if (input.reuse === true && input.headState === undefined && (yield* reuseEnabled)) {
       if (yield* park(input)) {
         yield* sweep;
         return;

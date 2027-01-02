@@ -113,17 +113,21 @@ const telemetryFleet = createTelemetryFleet({
       telemetryTier: tier,
       telemetryTierUpdatedAt: updatedAt,
     })).then(() => true),
-  applyLocalEffects: (tier) => {
-    chosenTier = tier;
+  // Product analytics are removed in this fork. A host can be an upstream server, which records what
+  // clients send it, so this device sends nothing whatever level is saved.
+  applyLocalEffects: () => {
+    chosenTier = "off";
     applyDeviceTier();
   },
 });
 
+// Hosted startup and the app can overlap. Keep one set of listeners until both release it.
+const telemetryAtom = Atom.make((get) => {
+  get.addFinalizer(telemetryFleet.start());
+  get.subscribe(primaryLockStateAtom, applyDeviceTier, { immediate: true });
+});
+
 /** Keeps this device and its computers in step, and this device under a lock on its own computer. */
 export function startTelemetry(): () => void {
-  const stops = [
-    telemetryFleet.start(),
-    appAtomRegistry.subscribe(primaryLockStateAtom, applyDeviceTier, { immediate: true }),
-  ];
-  return () => stops.forEach((stop) => stop());
+  return appAtomRegistry.mount(telemetryAtom);
 }

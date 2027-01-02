@@ -79,6 +79,8 @@ const sweepWorktree = (options: {
   readonly threadState: "open" | "settled" | "archived" | "deleted";
   readonly threadStatus?: OrchestrationV2ThreadShell["status"];
   readonly busy?: boolean;
+  /** Leaves the worktree on a commit that no branch holds. */
+  readonly detachedCommit?: boolean;
   readonly reuse?: boolean;
 }) =>
   withScratch(({ baseDir }) =>
@@ -88,7 +90,7 @@ const sweepWorktree = (options: {
       const git = yield* GitVcsDriver.GitVcsDriver;
       const sql = yield* SqlClient.SqlClient;
       const repo = path.join(baseDir, "repo");
-      const worktree = path.join(baseDir, "worktrees", "feature");
+      const worktree = path.join(baseDir, "worktrees", "repo", "feature");
       const run = (cwd: string, ...args: ReadonlyArray<string>) =>
         git.execute({
           operation: "StorageCleanup.test",
@@ -108,6 +110,20 @@ const sweepWorktree = (options: {
         yield* fileSystem.writeFileString(path.join(worktree, "tracked.txt"), "changed\n");
         yield* fileSystem.writeFileString(path.join(worktree, "secrets.env"), "TOKEN=1\n");
       }
+
+      if (options.detachedCommit) {
+        yield* run(worktree, "checkout", "--detach");
+        yield* run(
+          worktree,
+          "-c",
+          "commit.gpgsign=false",
+          "commit",
+          "--allow-empty",
+          "-m",
+          "on no branch",
+        );
+      }
+      const head = (yield* run(worktree, "rev-parse", "HEAD")).stdout.trim();
 
       const nowMs = yield* Clock.currentTimeMillis;
       const now = DateTime.makeUnsafe(nowMs);
@@ -304,6 +320,8 @@ const sweepWorktree = (options: {
       return {
         report,
         removed,
+        head,
+        savedHeads: (yield* run(repo, "for-each-ref", "refs/t3/removed-worktrees/")).stdout,
         branches: (yield* run(repo, "branch", "--list", "feature")).stdout,
         closedTerminals,
         closedSessions,
@@ -442,6 +460,24 @@ it.live("keeps a live thread's worktree with uncommitted changes when cleanup ma
   Effect.gen(function* () {
     const result = yield* sweepWorktree({ force: false, threadState: "settled", reuse: true });
     assert.isFalse(result.removed);
+    assert.deepStrictEqual(result.standby, []);
+  }),
+);
+
+it.live.each([
+  { force: true, reuse: false },
+  { force: false, reuse: true },
+])("saves a commit on no branch before removing its worktree (%o)", (options) =>
+  Effect.gen(function* () {
+    const result = yield* sweepWorktree({
+      ...options,
+      threadState: "settled",
+      busy: false,
+      detachedCommit: true,
+    });
+    assert.isTrue(result.removed);
+    assert.match(result.savedHeads, new RegExp(`^${result.head} .*/detached\n$`));
+    // Only the plain removal checks that HEAD has not moved since, so this one is not parked.
     assert.deepStrictEqual(result.standby, []);
   }),
 );

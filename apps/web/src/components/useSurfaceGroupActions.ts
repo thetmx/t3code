@@ -18,6 +18,13 @@ import { getTerminalLabel } from "@t3tools/shared/terminalLabelsCopy";
 import { readEnvironmentScope } from "../state/session";
 import { useClosedViewStore } from "../closedViewStore";
 
+import {
+  composerTargetKey,
+  hasComposerDraftFromAnotherTab,
+  useComposerDraftStore,
+} from "../composerDraftStore";
+import { hasIncomingSnapShot } from "../lib/desktopSnapShot";
+import { draftHasUnsentWork } from "../lib/draftHasUnsentWork";
 import { isBrowserSettingsReadError } from "../browser/openFileInPreview";
 import { useDiffPanelStore } from "../diffPanelStore";
 import { msg, useMessages } from "gt-react";
@@ -160,6 +167,14 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
   const addDiff = () => {
     if (!groupRef || !threadRef || !diffAvailable) return;
     useDiffPanelStore.getState().selectDefaultScope(threadRef);
+    useRightPanelStore.getState().open(groupRef, "diff");
+    onDiffPanelOpen?.();
+  };
+  const openChanges = (repositoryPath: string | null, scope: "branch" | "unstaged") => {
+    if (!groupRef || !threadRef) return;
+    const diff = useDiffPanelStore.getState();
+    if (repositoryPath === null) diff.selectDefaultScope(threadRef, null);
+    else diff.selectGitScope(threadRef, scope, repositoryPath);
     useRightPanelStore.getState().open(groupRef, "diff");
     onDiffPanelOpen?.();
   };
@@ -369,6 +384,17 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
         readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope)
       ) {
         const sideChatRef = scopeThreadRef(threadRef.environmentId, surface.threadId);
+        // The server cannot see a draft, a SnapShot about to join it, or a message still on its way
+        // out. Keep the tab reopenable.
+        const { sendingDraftsByThreadKey } = useComposerDraftStore.getState();
+        if (
+          draftHasUnsentWork(sideChatRef) ||
+          hasIncomingSnapShot(sideChatRef) ||
+          sendingDraftsByThreadKey[composerTargetKey(sideChatRef)] !== undefined ||
+          hasComposerDraftFromAnotherTab(sideChatRef)
+        ) {
+          continue;
+        }
         const closedFrom = groupRef;
         // The server keeps a side chat with a run or message. Reopen cannot tell one it deleted from
         // an idle subagent the shell leaves out, so forget the tab once the server has removed it.
@@ -523,6 +549,7 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
   const addBrowserStable = useStableCallback(addBrowser);
   const duplicateBrowserStable = useStableCallback(duplicateBrowser);
   const addDiffStable = useStableCallback(addDiff);
+  const openChangesStable = useStableCallback(openChanges);
   const addFilesStable = useStableCallback(addFiles);
   const addPullRequestStable = useStableCallback(addPullRequest);
   const addPullRequestsStable = useStableCallback(addPullRequests);
@@ -546,6 +573,7 @@ export function useSurfaceGroupActions(input: SurfaceGroupInput) {
     addBrowser: addBrowserStable,
     duplicateBrowser: duplicateBrowserStable,
     addDiff: addDiffStable,
+    openChanges: openChangesStable,
     addFiles: addFilesStable,
     addPullRequest: addPullRequestStable,
     addPullRequests: addPullRequestsStable,
