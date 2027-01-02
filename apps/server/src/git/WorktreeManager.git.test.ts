@@ -147,15 +147,14 @@ it.effect("queues the moved checkout for removal when the failed reuse cannot re
     const driver = yield* GitVcsDriver.GitVcsDriver;
     const { cwd, initialBranch, parked } = yield* parkedWorktree;
 
-    // The checkout cannot create a branch that exists, and git refuses to remove a locked worktree.
-    yield* git(cwd, ["branch", "taken"]);
+    // The checkout cannot start from a ref that is missing, and git refuses to remove a locked worktree.
     let moved = "";
     const exit = yield* manager
       .createWorktree(
         {
           cwd,
-          refName: initialBranch,
-          newRefName: "taken",
+          refName: "missing",
+          newRefName: "feature/second",
           baseRefName: initialBranch,
           path: null,
         },
@@ -197,4 +196,23 @@ it.effect("queues the moved checkout for removal when the failed reuse cannot re
     assert.deepEqual(yield* standbyPaths, []);
     assert.notInclude(yield* git(cwd, ["worktree", "list", "--porcelain"]), moved);
   }).pipe(Effect.provide(makeLayer())),
+);
+
+it.effect("never claims a worktree for a branch that somebody else already made", () =>
+  Effect.gen(function* () {
+    const manager = yield* WorktreeManager.WorktreeManager;
+    const { cwd, initialBranch } = yield* parkedWorktree;
+    yield* git(cwd, ["branch", "taken"]);
+
+    // A launch that fails deletes the branch of the worktree it was told of.
+    const claimed: string[] = [];
+    yield* Effect.flip(
+      manager.createWorktree(
+        { cwd, refName: initialBranch, newRefName: "taken", path: null },
+        { progress: { onWorktreeClaimed: (path) => Effect.sync(() => void claimed.push(path)) } },
+      ),
+    );
+    assert.deepEqual(claimed, []);
+    assert.include(yield* git(cwd, ["branch", "--list", "taken"]), "taken");
+  }).pipe(Effect.scoped, Effect.provide(makeLayer())),
 );

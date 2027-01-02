@@ -12369,11 +12369,19 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         detail: `${worktreePath} already exists`,
       });
     }
+    // Before the move is reported: a launch deletes the branch of a checkout it was told of.
+    if (input.newRefName && (yield* branchExists(input.cwd, input.newRefName))) {
+      return yield* new GitCommandError({
+        ...gitCommandContext({
+          operation: "GitVcsDriver.reuseWorktree",
+          cwd: input.cwd,
+          args: ["checkout", "-b"],
+        }),
+        detail: `a branch named '${input.newRefName}' already exists`,
+      });
+    }
     yield* ensureParentDirectory("GitVcsDriver.reuseWorktree", input.cwd, worktreePath);
 
-    // A branch that was already there is not ours to delete on failure.
-    const branchExisted =
-      input.newRefName == null || (yield* branchExists(input.cwd, input.newRefName));
     // The move and its notification are one uninterruptible step: once the
     // checkout has left `standbyPath`, the caller must learn where it went.
     return yield* Effect.uninterruptibleMask((restore) =>
@@ -12439,7 +12447,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
             ]).pipe(
               Effect.ignore,
               Effect.andThen(
-                !branchExisted && input.newRefName
+                input.newRefName
                   ? runGit("GitVcsDriver.reuseWorktree.deleteBranch", input.cwd, [
                       "branch",
                       "-D",
