@@ -134,14 +134,23 @@ const make = Effect.gen(function* () {
                   ...options,
                   progress: {
                     ...options?.progress,
-                    onWorktreeClaimed: (path) => {
-                      claim.path = path;
-                      return options?.progress?.onWorktreeClaimed?.(path) ?? Effect.void;
-                    },
+                    onWorktreeClaimed: (path) =>
+                      Effect.sync(() => {
+                        claim.path = path;
+                      }),
                   },
                 },
               )
-              .pipe(Effect.option, Effect.map(Option.getOrNull)),
+              .pipe(
+                // Not before: a caller told of a reuse that fails would clean up the fresh checkout that
+                // replaces it at the same path, which Git keeps for a retry.
+                Effect.tap(
+                  ({ worktree }) =>
+                    options?.progress?.onWorktreeClaimed?.(worktree.path) ?? Effect.void,
+                ),
+                Effect.option,
+                Effect.map(Option.getOrNull),
+              ),
       (claim, exit) =>
         claim === null || (Exit.isSuccess(exit) && exit.value !== null)
           ? Effect.void

@@ -43,11 +43,14 @@ export function revealThreadTerminal(
   options: { readonly sheetLayout: boolean },
 ) {
   const panels = useRightPanelStore.getState();
-  for (const groupRef of [threadRef, threadTabsRef(threadRef)]) {
+  const tabsRef = threadTabsRef(threadRef);
+  for (const groupRef of [threadRef, tabsRef]) {
     const surface = selectThreadRightPanelState(panels.byThreadKey, groupRef).surfaces.find(
       (surface) => surface.kind === "terminal" && surface.terminalIds.includes(terminalId),
     );
     if (!surface) continue;
+    // A maximized panel or a sheet covers the main area, where the thread's tabs are.
+    if (groupRef === tabsRef) uncoverTerminalDrawer(threadRef, options);
     panels.activateTerminal(groupRef, surface.id, terminalId);
     panels.activateSurface(groupRef, surface.id);
     focusTerminalOnNavigation(threadRef, terminalId);

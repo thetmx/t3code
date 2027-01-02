@@ -109,10 +109,13 @@ it("shows a terminal that is in one of the thread's own tabs", () => {
   const panels = useRightPanelStore.getState();
   panels.openTerminal(tabsRef, "tab-terminal");
   panels.close(tabsRef);
+  panels.open(threadRef, "diff");
+  panels.setMaximized(threadRef, true);
 
   revealThreadTerminal(threadRef, "tab-terminal", { sheetLayout: false });
 
   const tabs = selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, tabsRef);
   expect(tabs).toMatchObject({ isOpen: true, activeSurfaceId: tabs.surfaces[0]!.id });
+  expect(panelState().maximized).toBeUndefined();
   expect(drawerState().terminalIds).toEqual([]);
 });
