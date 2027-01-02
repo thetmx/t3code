@@ -51,6 +51,7 @@ import {
   type AcpRegistryDriverEnv,
 } from "@t3tools/provider-acp-registry/server/driver";
 import { AcpRegistrySettings } from "@t3tools/provider-acp-registry/settings";
+import { withInstanceEnvironment } from "./workerEnvironment.ts";
 
 const decodeCursorSettings = Schema.decodeSync(CursorSettings);
 const decodeAcpRegistrySettings = Schema.decodeSync(AcpRegistrySettings);
@@ -135,7 +136,10 @@ export const CursorDriver: ProviderDriver<
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const httpClient = yield* HttpClient.HttpClient;
-    const sdkRunner = yield* CursorAgentSdk.CursorAgentSdkRunner;
+    const sdkRunner = yield* withInstanceEnvironment(
+      yield* CursorAgentSdk.CursorAgentSdkRunner,
+      environment,
+    );
     const processEnv = yield* mergeProviderInstanceEnvironment(environment);
     const continuationIdentity = defaultProviderContinuationIdentity({
       driverKind: DRIVER_KIND,
@@ -220,6 +224,17 @@ export const CursorDriver: ProviderDriver<
         },
       });
 
+    const checkUsageLimits = auth.readApiKey.pipe(
+      Effect.orElseSucceed(() => undefined),
+      Effect.flatMap((apiKey) =>
+        readCursorUsageLimits(effectiveConfig, {
+          ...processEnv,
+          CURSOR_API_KEY: apiKey,
+        }),
+      ),
+      Effect.provideService(HttpClient.HttpClient, httpClient),
+    );
+
     let catalogModels: ReadonlyArray<ServerProviderModel> = [];
     let catalogSdkModels: ReadonlyArray<SDKModel> = [];
     // The status check needs api.cursor.com, so a failure Cursor did not answer with a 4xx
@@ -228,6 +243,9 @@ export const CursorDriver: ProviderDriver<
     const orchestrationAdapter = yield* makeLazyProviderAdapter({
       instanceId,
       driver: DRIVER_KIND,
+      // A restart reopens the agent and reconnects its MCP servers. Sign-in, sign-out and
+      // settings changes already stop these sessions, so nothing invalidates them here.
+      viewedIdlePolicy: () => ({ timeoutMs: 8 * 60 * 1000, invalidated: Effect.never }),
       getCapabilities: () => Effect.succeed(CursorProviderCapabilities),
       planSelectionTransition: () => Effect.succeed(turnScopedSelectionTransition()),
       loadModule: () => import("./adapter.ts"),
@@ -236,6 +254,7 @@ export const CursorDriver: ProviderDriver<
           instanceId,
           environment: processEnv,
           readEnabledPlugins,
+          readUsageLimits: checkUsageLimits,
           getModels: () => catalogModels,
           getSdkModels: () => catalogSdkModels,
         }).pipe(
@@ -255,6 +274,8 @@ export const CursorDriver: ProviderDriver<
                         ),
                       ),
                     (session) => session.close.pipe(Effect.ignore),
+                    // Copying a long conversation takes seconds. Stopping the turn stops the copy.
+                    { interruptible: input.forkFrom !== undefined },
                   ),
                 ),
                 auth.withAccess,
@@ -345,17 +366,6 @@ export const CursorDriver: ProviderDriver<
       Effect.provideService(HttpClient.HttpClient, httpClient),
     );
 
-    const checkUsageLimits = auth.readApiKey.pipe(
-      Effect.orElseSucceed(() => undefined),
-      Effect.flatMap((apiKey) =>
-        readCursorUsageLimits(effectiveConfig, {
-          ...processEnv,
-          CURSOR_API_KEY: apiKey,
-        }),
-      ),
-      Effect.provideService(HttpClient.HttpClient, httpClient),
-    );
-
     const snapshotSettings = yield* makeProviderSnapshotSettingsSource(effectiveConfig);
     const snapshot = yield* makeManagedServerProvider<ProviderSnapshotSettings<CursorSettings>>({
       resolveMaintenance: () => Effect.succeed(MAINTENANCE_CAPABILITIES),
@@ -413,6 +423,7 @@ export const CursorDriver: ProviderDriver<
             ]).pipe(Effect.map(([machineSnapshot, skills]) => ({ ...machineSnapshot, skills }))),
       orchestrationAdapter,
       textGeneration,
+      investigatesCheckout: true,
     } satisfies ProviderInstance;
   }),
 };

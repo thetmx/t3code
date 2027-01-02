@@ -220,6 +220,7 @@ query PullRequestWatchFingerprint(
   $name: String!
   $number: Int!
   $mergeQueue: Boolean!
+  $checkIds: Boolean!
 ) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -233,7 +234,12 @@ query PullRequestWatchFingerprint(
   }
 }
 
-query PullRequestWatchFingerprintLegacy($owner: String!, $name: String!, $number: Int!) {
+query PullRequestWatchFingerprintLegacy(
+  $owner: String!
+  $name: String!
+  $number: Int!
+  $checkIds: Boolean!
+) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
       ...WatchFields
@@ -264,7 +270,15 @@ fragment WatchFields on PullRequest {
     nodes {
       commit {
         statusCheckRollup {
-          contexts {
+          contexts(first: 100) {
+            nodes @include(if: $checkIds) {
+              ... on CheckRun {
+                id
+              }
+            }
+            pageInfo @include(if: $checkIds) {
+              hasNextPage
+            }
             checkRunCountsByState {
               state
               count

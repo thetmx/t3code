@@ -108,7 +108,7 @@ export const CheckSuite = Schema.Struct({
 export interface CheckSuite extends Schema.Struct.Type<typeof CheckSuite.fields> {}
 
 /** A check run. */
-export const CheckRun = Schema.Struct({
+export const SummaryCheckContextCheckRun = Schema.Struct({
   __typename: Schema.Literal("CheckRun"),
   /** The name of the check for this check run. */
   name: Schema.String,
@@ -123,13 +123,13 @@ export const CheckRun = Schema.Struct({
   /** The check suite that this run is a part of. */
   checkSuite: CheckSuite
 })
-export interface CheckRun extends Schema.Struct.Type<typeof CheckRun.fields> {}
+export interface SummaryCheckContextCheckRun extends Schema.Struct.Type<typeof SummaryCheckContextCheckRun.fields> {}
 
 /** Types that can be inside a StatusCheckRollup context. */
-export const StatusCheckRollupContextOther = Schema.Struct({
+export const SummaryCheckContextStatusCheckRollupContextOther = Schema.Struct({
   __typename: GraphQL.otherTypename<Shared.Typename.StatusCheckRollupContext>()(["StatusContext", "CheckRun"])
 })
-export interface StatusCheckRollupContextOther extends Schema.Struct.Type<typeof StatusCheckRollupContextOther.fields> {}
+export interface SummaryCheckContextStatusCheckRollupContextOther extends Schema.Struct.Type<typeof SummaryCheckContextStatusCheckRollupContextOther.fields> {}
 
 /**
  * `fragment SummaryCheckContext on StatusCheckRollupContext`
@@ -138,8 +138,8 @@ export interface StatusCheckRollupContextOther extends Schema.Struct.Type<typeof
  */
 export const SummaryCheckContext = Schema.Union([
   StatusContext,
-  CheckRun,
-  StatusCheckRollupContextOther
+  SummaryCheckContextCheckRun,
+  SummaryCheckContextStatusCheckRollupContextOther
 ])
 export type SummaryCheckContext = typeof SummaryCheckContext.Type
 
@@ -308,6 +308,20 @@ export const PullRequestReviewThreadConnection = Schema.Struct({
 })
 export interface PullRequestReviewThreadConnection extends Schema.Struct.Type<typeof PullRequestReviewThreadConnection.fields> {}
 
+/** A check run. */
+export const NodesCheckRun = Schema.Struct({
+  __typename: Schema.Literal("CheckRun"),
+  /** The Node ID of the CheckRun object */
+  id: Shared.ID
+})
+export interface NodesCheckRun extends Schema.Struct.Type<typeof NodesCheckRun.fields> {}
+
+/** Types that can be inside a StatusCheckRollup context. */
+export const NodesStatusCheckRollupContextOther = Schema.Struct({
+  __typename: GraphQL.otherTypename<Shared.Typename.StatusCheckRollupContext>()(["CheckRun"])
+})
+export interface NodesStatusCheckRollupContextOther extends Schema.Struct.Type<typeof NodesStatusCheckRollupContextOther.fields> {}
+
 /** Represents a count of the state of a check run. */
 export const CheckRunStateCount = Schema.Struct({
   /** The state of a check run. */
@@ -328,6 +342,13 @@ export interface StatusContextStateCount extends Schema.Struct.Type<typeof Statu
 
 /** The connection type for StatusCheckRollupContext. */
 export const WatchFieldsCommitsNodesCommitStatusCheckRollupContextsStatusCheckRollupContextConnection = Schema.Struct({
+  /** A list of nodes. */
+  nodes: Schema.optionalKey(Schema.NullOr(Schema.Array(Schema.NullOr(Schema.Union([
+    NodesCheckRun,
+    NodesStatusCheckRollupContextOther
+  ]))))),
+  /** Information to aid in pagination. */
+  pageInfo: Schema.optionalKey(PageInfo),
   /** Counts of check runs by state. */
   checkRunCountsByState: Schema.NullOr(Schema.Array(CheckRunStateCount)),
   /** Counts of status contexts by state. */
@@ -781,20 +802,22 @@ export const PullRequestWatchFingerprint = GraphQL.query("PullRequestWatchFinger
       { name: "owner", body: "String!" },
       { name: "name", body: "String!" },
       { name: "number", body: "Int!" },
-      { name: "mergeQueue", body: "Boolean!" }
+      { name: "mergeQueue", body: "Boolean!" },
+      { name: "checkIds", body: "Boolean!" }
     ],
     selections: [
-      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){...WatchFields mergeQueueRemovals:timelineItems(itemTypes:[REMOVED_FROM_MERGE_QUEUE_EVENT])@include(if:$", "mergeQueue", "){filteredCount}}}"] }
+      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){...", "WatchFields", " mergeQueueRemovals:timelineItems(itemTypes:[REMOVED_FROM_MERGE_QUEUE_EVENT])@include(if:$", "mergeQueue", "){filteredCount}}}"] }
     ],
     fragments: [
-      { name: "WatchFields", body: ["on PullRequest{state mergeable headRefOid comments(first:100 orderBy:{field:UPDATED_AT direction:DESC}){totalCount nodes{lastEditedAt}}reviews(last:100){totalCount nodes{lastEditedAt}}reviewThreads{totalCount}commits(last:1){nodes{commit{statusCheckRollup{contexts{checkRunCountsByState{state count}statusContextCountsByState{state count}}}}}}}"] }
+      { name: "WatchFields", body: ["on PullRequest{state mergeable headRefOid comments(first:100 orderBy:{field:UPDATED_AT direction:DESC}){totalCount nodes{lastEditedAt}}reviews(last:100){totalCount nodes{lastEditedAt}}reviewThreads{totalCount}commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes@include(if:$", "checkIds", "){__typename...on CheckRun{id}}pageInfo@include(if:$", "checkIds", "){hasNextPage}checkRunCountsByState{state count}statusContextCountsByState{state count}}}}}}}"] }
     ]
   },
   variables: {
     owner: Schema.String,
     name: Schema.String,
     number: Shared.Int,
-    mergeQueue: Schema.Boolean
+    mergeQueue: Schema.Boolean,
+    checkIds: Schema.Boolean
   },
   result: Schema.Struct({
     /** Lookup a given repository by the owner and repository name. */
@@ -819,19 +842,21 @@ export const PullRequestWatchFingerprintLegacy = GraphQL.query("PullRequestWatch
     variables: [
       { name: "owner", body: "String!" },
       { name: "name", body: "String!" },
-      { name: "number", body: "Int!" }
+      { name: "number", body: "Int!" },
+      { name: "checkIds", body: "Boolean!" }
     ],
     selections: [
-      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){...WatchFields}}"] }
+      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){...", "WatchFields", "}}"] }
     ],
     fragments: [
-      { name: "WatchFields", body: ["on PullRequest{state mergeable headRefOid comments(first:100 orderBy:{field:UPDATED_AT direction:DESC}){totalCount nodes{lastEditedAt}}reviews(last:100){totalCount nodes{lastEditedAt}}reviewThreads{totalCount}commits(last:1){nodes{commit{statusCheckRollup{contexts{checkRunCountsByState{state count}statusContextCountsByState{state count}}}}}}}"] }
+      { name: "WatchFields", body: ["on PullRequest{state mergeable headRefOid comments(first:100 orderBy:{field:UPDATED_AT direction:DESC}){totalCount nodes{lastEditedAt}}reviews(last:100){totalCount nodes{lastEditedAt}}reviewThreads{totalCount}commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes@include(if:$", "checkIds", "){__typename...on CheckRun{id}}pageInfo@include(if:$", "checkIds", "){hasNextPage}checkRunCountsByState{state count}statusContextCountsByState{state count}}}}}}}"] }
     ]
   },
   variables: {
     owner: Schema.String,
     name: Schema.String,
-    number: Shared.Int
+    number: Shared.Int,
+    checkIds: Schema.Boolean
   },
   result: Schema.Struct({
     /** Lookup a given repository by the owner and repository name. */

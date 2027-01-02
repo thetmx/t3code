@@ -43,13 +43,12 @@ export class WorktreeManager extends Context.Service<
       options?: GitVcsDriver.CreateWorktreeOptions,
     ) => Effect.Effect<VcsCreateWorktreeResult, GitCommandError>;
     /**
-     * Parks the worktree when `reuse` is set and reuse is enabled, otherwise removes it. Parking
-     * vacates the path, so a thread that still records it recreates the checkout on resume.
-     * Without `force` a dirty worktree is removed the plain way, which git refuses; a worktree
-     * git cannot move, such as one with submodules, is removed the plain way as well.
+     * Parks the worktree when `reuse` is set and reuse is on, otherwise removes it. Git refuses a
+     * dirty one without `force`. One Git cannot move, such as with submodules, or with `headState`,
+     * which only a plain removal checks, is never parked.
      */
     readonly removeWorktree: (
-      input: VcsRemoveWorktreeInput,
+      input: VcsRemoveWorktreeInput & { readonly headState?: string | undefined },
     ) => Effect.Effect<void, GitCommandError>;
     /**
      * Removes standby worktrees past their time or count limit, or all of them
@@ -196,7 +195,7 @@ const make = Effect.gen(function* () {
       "WorktreeManager.removeWorktree",
       input.cwd,
     );
-    if (input.reuse === true && (yield* reuseEnabled)) {
+    if (input.reuse === true && input.headState === undefined && (yield* reuseEnabled)) {
       if (yield* park(input)) {
         yield* sweep;
         return;

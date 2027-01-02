@@ -411,9 +411,7 @@ const RunContextSelector = memo(function RunContextSelector({
         }
         aria-label={panelLabel}
         data-composer-context-control
-        data-composer-shortcut={
-          showMachineMenu && showEnvironmentPicker && !envLocked ? "composer.host" : undefined
-        }
+        data-composer-shortcut={showMachineMenu ? "composer.host" : undefined}
       >
         {triggerContent}
       </MenuTrigger>
