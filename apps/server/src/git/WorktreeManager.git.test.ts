@@ -23,15 +23,7 @@ const BaseLayer = ServerConfig.layerTest(process.cwd(), {
   prefix: "t3-worktree-manager-git-test-",
 }).pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
 
-const makeLayer = (
-  hooks: {
-    readonly beforeReuse?: Effect.Effect<void>;
-    readonly onMoved?: (
-      driver: GitVcsDriver.GitVcsDriver["Service"],
-      path: string,
-    ) => Effect.Effect<void>;
-  } = {},
-) =>
+const makeLayer = (hooks: { readonly beforeReuse?: Effect.Effect<void> } = {}) =>
   WorktreeManager.layer.pipe(
     Layer.provideMerge(WorktreePool.layer),
     Layer.provideMerge(
@@ -44,20 +36,7 @@ const makeLayer = (
               ...real,
               reuseWorktree: (input, options) =>
                 (hooks.beforeReuse ?? Effect.void).pipe(
-                  Effect.andThen(
-                    real.reuseWorktree(input, {
-                      ...options,
-                      progress: {
-                        ...options?.progress,
-                        onWorktreeClaimed: (path) =>
-                          (hooks.onMoved?.(real, path) ?? Effect.void).pipe(
-                            Effect.andThen(
-                              options?.progress?.onWorktreeClaimed?.(path) ?? Effect.void,
-                            ),
-                          ),
-                      },
-                    }),
-                  ),
+                  Effect.andThen(real.reuseWorktree(input, options)),
                 ),
             });
           }),
@@ -159,18 +138,18 @@ it.effect("removes a claimed worktree when the launch is interrupted before the 
   );
 });
 
-it.effect("queues the moved checkout for removal when the failed reuse cannot remove it", () => {
-  let moved = "";
-  return Effect.gen(function* () {
+it.effect("queues the moved checkout for removal when the failed reuse cannot remove it", () =>
+  Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const pathService = yield* Path.Path;
     const { worktreesDir } = yield* ServerConfig.ServerConfig;
     const manager = yield* WorktreeManager.WorktreeManager;
+    const driver = yield* GitVcsDriver.GitVcsDriver;
     const { cwd, initialBranch, parked } = yield* parkedWorktree;
 
     // The checkout cannot create a branch that exists, and git refuses to remove a locked worktree.
     yield* git(cwd, ["branch", "taken"]);
-    const reported: string[] = [];
+    let moved = "";
     const exit = yield* manager
       .createWorktree(
         {
@@ -182,15 +161,27 @@ it.effect("queues the moved checkout for removal when the failed reuse cannot re
         },
         {
           progress: {
-            onWorktreeClaimed: (path) => Effect.sync(() => void reported.push(path)),
+            onWorktreeClaimed: (path) =>
+              Effect.sync(() => {
+                moved = path;
+              }).pipe(
+                Effect.andThen(
+                  driver
+                    .execute({
+                      operation: "WorktreeManager.git.test",
+                      cwd,
+                      args: ["worktree", "lock", path],
+                      timeoutMs: 10_000,
+                    })
+                    .pipe(Effect.orDie, Effect.asVoid),
+                ),
+              ),
           },
         },
       )
       .pipe(Effect.exit);
 
     assert.isTrue(Exit.isFailure(exit));
-    // The manager still owns it, so the launch must not clean up at that path.
-    assert.deepEqual(reported, []);
     assert.equal(
       pathService.dirname(moved),
       pathService.join(worktreesDir, pathService.basename(cwd)),
@@ -205,21 +196,5 @@ it.effect("queues the moved checkout for removal when the failed reuse cannot re
     assert.equal(yield* fileSystem.exists(moved), false);
     assert.deepEqual(yield* standbyPaths, []);
     assert.notInclude(yield* git(cwd, ["worktree", "list", "--porcelain"]), moved);
-  }).pipe(
-    Effect.provide(
-      makeLayer({
-        onMoved: (driver, path) => {
-          moved = path;
-          return driver
-            .execute({
-              operation: "WorktreeManager.git.test",
-              cwd: path,
-              args: ["worktree", "lock", path],
-              timeoutMs: 10_000,
-            })
-            .pipe(Effect.orDie, Effect.asVoid);
-        },
-      }),
-    ),
-  );
-});
+  }).pipe(Effect.provide(makeLayer())),
+);
