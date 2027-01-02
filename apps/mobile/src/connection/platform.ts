@@ -74,8 +74,6 @@ const layerWakeups = Wakeups.layer({
 const layerCapabilities = Layer.effectContext(
   Effect.gen(function* () {
     const storage = yield* MobileStorage.MobileStorage;
-    // Ahead of the first connect, whose socket carries its token in headers only if this is there.
-    yield* storage.loadOrCreateAnalyticsDeviceId.pipe(Effect.ignore, Effect.forkScoped);
     return Context.make(
       ClientCapabilities.CloudSession,
       ClientCapabilities.CloudSession.of({
@@ -121,8 +119,10 @@ const layerCapabilities = Layer.effectContext(
           bearerToken: Effect.succeedNone,
         }),
       ),
+      // Product analytics are removed in this fork: no host gets this device's id or details.
       Context.add(ClientCapabilities.AnalyticsDevice, {
-        id: storage.loadOrCreateAnalyticsDeviceId.pipe(Effect.option),
+        enabled: () => false,
+        id: Effect.succeedNone,
       }),
       Context.add(
         ClientCapabilities.RelayDeviceIdentity,

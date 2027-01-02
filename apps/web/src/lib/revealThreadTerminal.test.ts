@@ -2,7 +2,7 @@ import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environ
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { beforeEach, expect, it } from "vite-plus/test";
 
-import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
+import { selectThreadRightPanelState, threadTabsRef, useRightPanelStore } from "../rightPanelStore";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { type ThreadPopout, useThreadPopoutStore } from "../threadPopoutStore";
 import { revealThreadTerminal } from "./revealThreadTerminal";
@@ -102,4 +102,17 @@ it("leaves alone a panel that the thread's own window does not draw", () => {
 
   expect(panelState()).toBe(stored);
   expect(drawerState()).toMatchObject({ terminalOpen: true, activeTerminalId: "drawer-terminal" });
+});
+
+it("shows a terminal that is in one of the thread's own tabs", () => {
+  const tabsRef = threadTabsRef(threadRef);
+  const panels = useRightPanelStore.getState();
+  panels.openTerminal(tabsRef, "tab-terminal");
+  panels.close(tabsRef);
+
+  revealThreadTerminal(threadRef, "tab-terminal", { sheetLayout: false });
+
+  const tabs = selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, tabsRef);
+  expect(tabs).toMatchObject({ isOpen: true, activeSurfaceId: tabs.surfaces[0]!.id });
+  expect(drawerState().terminalIds).toEqual([]);
 });

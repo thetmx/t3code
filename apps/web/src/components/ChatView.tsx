@@ -240,6 +240,7 @@ import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider"
 import { useRightPanelSheetLayout } from "../hooks/useRightPanelSheetLayout";
 import { PopoverCreateHandle } from "./ui/popover";
 import {
+  reservedPanelTerminalIds,
   selectActiveRightPanelSurface,
   selectThreadPanelOpen,
   selectThreadRightPanelState,
@@ -1431,7 +1432,10 @@ export default function ChatView(props: ChatViewProps) {
     ),
   );
   const allocatableActiveTerminalIds = [
-    ...new Set([...activeKnownTerminalIds, ...panelTerminalIds]),
+    ...new Set([
+      ...activeKnownTerminalIds,
+      ...[...rightPanelState.surfaces, ...tabsState.surfaces].flatMap(reservedPanelTerminalIds),
+    ]),
   ];
   const canReuseTerminal = activeThreadKnownSessionsRaw !== null;
   const previewPanelOpen = activeRightPanelSurface?.kind === "preview" && browserAvailable;

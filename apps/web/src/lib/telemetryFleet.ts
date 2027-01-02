@@ -113,8 +113,10 @@ const telemetryFleet = createTelemetryFleet({
       telemetryTier: tier,
       telemetryTierUpdatedAt: updatedAt,
     })).then(() => true),
-  applyLocalEffects: (tier) => {
-    chosenTier = tier;
+  // Product analytics are removed in this fork. A host can be an upstream server, which records what
+  // clients send it, so this device sends nothing whatever level is saved.
+  applyLocalEffects: () => {
+    chosenTier = "off";
     applyDeviceTier();
   },
 });

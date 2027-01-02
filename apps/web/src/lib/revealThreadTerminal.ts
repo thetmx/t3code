@@ -2,6 +2,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import {
   selectThreadRightPanelState,
+  threadTabsRef,
   useRightPanelStore,
   withoutConversationSurfaces,
 } from "../rightPanelStore";
@@ -42,12 +43,13 @@ export function revealThreadTerminal(
   options: { readonly sheetLayout: boolean },
 ) {
   const panels = useRightPanelStore.getState();
-  const surface = selectThreadRightPanelState(panels.byThreadKey, threadRef).surfaces.find(
-    (surface) => surface.kind === "terminal" && surface.terminalIds.includes(terminalId),
-  );
-  if (surface) {
-    panels.activateTerminal(threadRef, surface.id, terminalId);
-    panels.activateSurface(threadRef, surface.id);
+  for (const groupRef of [threadRef, threadTabsRef(threadRef)]) {
+    const surface = selectThreadRightPanelState(panels.byThreadKey, groupRef).surfaces.find(
+      (surface) => surface.kind === "terminal" && surface.terminalIds.includes(terminalId),
+    );
+    if (!surface) continue;
+    panels.activateTerminal(groupRef, surface.id, terminalId);
+    panels.activateSurface(groupRef, surface.id);
     focusTerminalOnNavigation(threadRef, terminalId);
     return;
   }

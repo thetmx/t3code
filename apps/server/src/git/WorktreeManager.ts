@@ -85,6 +85,9 @@ const make = Effect.gen(function* () {
       ),
     );
 
+  // The driver may have kept the checkout of a launch that failed, for its retry to resume.
+  const failedLaunches = new Set<string>();
+
   const sweepLock = yield* Semaphore.make(1);
   const sweep = sweepLock
     .withPermits(1)(
@@ -159,11 +162,15 @@ const make = Effect.gen(function* () {
       input.cwd,
     );
     // An early worktree is held and dropped by the driver, so a claimed standby would leak.
-    if (!input.ahead && (yield* reuseEnabled)) {
+    const launchId = options?.launchId ?? "";
+    if (!input.ahead && !failedLaunches.has(launchId) && (yield* reuseEnabled)) {
       const reused = yield* claimStandby(input, options);
       if (reused !== null) return reused;
     }
-    return yield* git.createWorktree(input, options);
+    return yield* git.createWorktree(input, options).pipe(
+      Effect.tap(() => Effect.sync(() => failedLaunches.delete(launchId))),
+      Effect.tapError(() => Effect.sync(() => launchId !== "" && failedLaunches.add(launchId))),
+    );
   });
 
   /** False when the worktree could not be moved aside and is still at `input.path`. */

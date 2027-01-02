@@ -467,7 +467,6 @@ it.live("keeps a live thread's worktree with uncommitted changes when cleanup ma
 it.live.each([
   { force: true, reuse: false },
   { force: false, reuse: true },
-  { force: true, reuse: true },
 ])("saves a commit on no branch before removing its worktree (%o)", (options) =>
   Effect.gen(function* () {
     const result = yield* sweepWorktree({

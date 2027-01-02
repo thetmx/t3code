@@ -10,6 +10,7 @@ import { randomUUID } from "~/lib/utils";
 import {
   reservedPanelTerminalIds,
   selectThreadRightPanelState,
+  threadTabsRef,
   useRightPanelStore,
 } from "../../rightPanelStore";
 import { useProject, useThreadWorkspace } from "../../state/entities";
@@ -54,6 +55,11 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
   const panelSurfaces = useRightPanelStore(
     (state) => selectThreadRightPanelState(state.byThreadKey, threadRef).surfaces,
   );
+  const tabSurfaces = useRightPanelStore(
+    (state) =>
+      selectThreadRightPanelState(state.byThreadKey, threadRef && threadTabsRef(threadRef))
+        .surfaces,
+  );
 
   const canWrite = () =>
     threadRef !== null && readEnvironmentScope(threadRef.environmentId, AuthTerminalOperateScope);
@@ -63,7 +69,7 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
     const ids = new Set([
       ...(knownSessions ?? []).map((session) => session.target.terminalId),
       ...drawerTerminalIds,
-      ...panelSurfaces.flatMap(reservedPanelTerminalIds),
+      ...[...panelSurfaces, ...tabSurfaces].flatMap(reservedPanelTerminalIds),
       ...(threadRef ? closingTerminalIds(threadRef) : []),
     ]);
     const canReuse =
